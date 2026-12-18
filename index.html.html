@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Command Centre" />
+  <meta name="theme-color" content="#2B123F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%232B123F'/%3E%3Cpath d='M96 36 L142 54 C142 102 128 134 96 154 C64 134 50 102 50 54 Z' fill='%23C8F542'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%232B123F'/%3E%3Cpath d='M96 36 L142 54 C142 102 128 134 96 154 C64 134 50 102 50 54 Z' fill='%23C8F542'/%3E%3C/svg%3E" />
+  <title>Command Centre</title>
+  <!-- Fonts: Instrument Serif + Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS, Lucide Icons, Chart.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            plum: { DEFAULT: '#2B123F', deep: '#1D0B2B' },
+            limeaccent: '#C8F542',
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            serif: ['Instrument Serif', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-surface: rgba(255, 255, 255, 0.28);
+      --bg-surface-hover: rgba(255, 255, 255, 0.46);
+      --border-hairline: rgba(255, 255, 255, 0.58);
+      --text-primary: #1D0B2B;
+      --text-muted: #5A4B66;
+      --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Plain & Clean Translucent Tiles (No Fluted/Fractal Effect) */
+    .card, .glass-surface {
+      background-color: var(--bg-surface);
+      background-image: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid var(--border-hairline);
+      border-radius: 1.25rem;
+      box-shadow:
+        0 8px 28px rgba(29, 11, 43, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.72);
+      transition:
+        transform 0.35s var(--ease-apple),
+        box-shadow 0.35s var(--ease-apple),
+        background-color 0.25s var(--ease-apple),
+        border-color 0.25s var(--ease-apple);
+    }
+
+    html.dark .card, html.dark .glass-surface {
+      background-color: var(--bg-surface);
+      background-image: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid var(--border-hairline);
+      box-shadow:
+        0 10px 30px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .card:hover {
+      transform: translateY(-6px) scale(1.012);
+      background-color: var(--bg-surface-hover);
+      border-color: rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 20px 42px rgba(29, 11, 43, 0.12),
+        0 4px 12px rgba(29, 11, 43, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    html.dark .card:hover {
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 22px 46px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    html.dark {
+      --bg-surface: rgba(30, 18, 44, 0.36);
+      --bg-surface-hover: rgba(45, 27, 64, 0.56);
+      --border-hairline: rgba(255, 255, 255, 0.14);
+      --text-primary: #F7F4FA;
+      --text-muted: #B6A6C4;
+    }
+
+    html.dark body {
+      color: var(--text-primary);
+      background-color: #12091A;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(124, 58, 237, 0.28) 0px, transparent 45%),
+        radial-gradient(at 90% 15%, rgba(200, 245, 66, 0.12) 0px, transparent 40%),
+        radial-gradient(at 80% 90%, rgba(16, 185, 129, 0.16) 0px, transparent 45%),
+        radial-gradient(at 20% 85%, rgba(192, 38, 211, 0.16) 0px, transparent 42%);
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      color: var(--text-primary);
+      background-color: #F4EFEA;
+      background-image:
+        radial-gradient(at 8% 12%, rgba(200, 245, 66, 0.28) 0px, transparent 44%),
+        radial-gradient(at 92% 8%, rgba(168, 85, 247, 0.22) 0px, transparent 46%),
+        radial-gradient(at 78% 88%, rgba(52, 211, 153, 0.20) 0px, transparent 46%),
+        radial-gradient(at 15% 85%, rgba(251, 146, 60, 0.18) 0px, transparent 44%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    #mobileBottomNav {
+      background-color: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 9999px;
+      box-shadow: 0 12px 32px rgba(29, 11, 43, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      padding: 0.375rem;
+      bottom: max(0.85rem, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 1.5rem);
+      max-width: 26rem;
+    }
+
+    html.dark #mobileBottomNav {
+      background-color: rgba(26, 16, 38, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .mobile-nav-btn {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 9999px;
+      background-color: transparent;
+      transition: color 0.28s var(--ease-apple), opacity 0.28s var(--ease-apple);
+      opacity: 0.65;
+    }
+
+    .mobile-nav-btn.active {
+      opacity: 1;
+      color: #FFFFFF;
+    }
+
+    html.dark .mobile-nav-btn.active {
+      color: #1D0B2B;
+    }
+
+    #mobileNavPill {
+      position: absolute;
+      top: 0.375rem;
+      bottom: 0.375rem;
+      left: 0;
+      width: 0;
+      border-radius: 9999px;
+      background-color: #2B123F;
+      box-shadow: 0 4px 14px rgba(43, 18, 63, 0.32);
+      transition: transform 0.36s var(--ease-apple), width 0.36s var(--ease-apple);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform, width;
+    }
+
+    html.dark #mobileNavPill {
+      background-color: #C8F542;
+      box-shadow: 0 4px 16px rgba(200, 245, 66, 0.34);
+    }
+
+    .font-serif-num {
+      font-family: 'Instrument Serif', Georgia, serif;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    /* Translucent Sidebar & Nav Tabs */
+    #sidebar {
+      background-color: rgba(255, 255, 255, 0.34);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border-right: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    html.dark #sidebar {
+      background-color: rgba(22, 14, 32, 0.36);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-link {
+      position: relative;
+      z-index: 1;
+      transition: color 0.28s var(--ease-apple), opacity 0.28s var(--ease-apple);
+      border: 1px solid transparent;
+    }
+
+    .sidebar-link:hover:not(.active) {
+      background-color: rgba(255, 255, 255, 0.42);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    html.dark .sidebar-link:hover:not(.active) {
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .sidebar-link:active { transform: scale(0.98); }
+
+    .sidebar-link.active {
+      color: #FFFFFF;
+    }
+
+    html.dark .sidebar-link.active {
+      color: #1D0B2B;
+    }
+
+    #desktopNavPill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 0;
+      border-radius: 0.75rem;
+      background-color: rgba(43, 18, 63, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 8px 20px rgba(43, 18, 63, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      transition: transform 0.36s var(--ease-apple), height 0.36s var(--ease-apple);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform, height;
+    }
+
+    html.dark #desktopNavPill {
+      background-color: rgba(200, 245, 66, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 8px 22px rgba(200, 245, 66, 0.25);
+    }
+
+    .learn-subtab {
+      background-color: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 2px 10px rgba(29, 11, 43, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      transition: all 0.25s var(--ease-apple);
+    }
+
+    html.dark .learn-subtab {
+      background-color: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .learn-subtab.active {
+      background-color: rgba(43, 18, 63, 0.88);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    html.dark .learn-subtab.active {
+      background-color: rgba(200, 245, 66, 0.9);
+      color: #1D0B2B;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-pane.active { animation: fadeSlideUp 0.35s var(--ease-apple); }
+
+    /* Calendar day hover zoom & full info popover */
+    .cal-day-tile {
+      position: relative;
+      z-index: 1;
+      background-image: none;
+      transition:
+        transform 0.28s var(--ease-apple),
+        box-shadow 0.28s var(--ease-apple),
+        background-color 0.2s var(--ease-apple),
+        border-color 0.2s var(--ease-apple);
+    }
+    html.dark .cal-day-tile {
+      background-image: none;
+    }
+    .cal-day-tile:hover {
+      z-index: 30;
+      transform: scale(1.12) translateY(-4px);
+      box-shadow: 0 18px 36px rgba(29, 11, 43, 0.22);
+    }
+    html.dark .cal-day-tile:hover {
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+    }
+    .cal-day-popover {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, 6px) scale(0.96);
+      transition: opacity 0.2s var(--ease-apple), transform 0.2s var(--ease-apple), visibility 0.2s;
+    }
+    .cal-day-tile:hover .cal-day-popover {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    /* Clean thin scrollbar for Today's Blueprint */
+    .blueprint-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(43, 18, 63, 0.22) transparent;
+    }
+    html.dark .blueprint-scroll {
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+    .blueprint-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .blueprint-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .blueprint-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(43, 18, 63, 0.2);
+      border-radius: 9999px;
+    }
+    .blueprint-scroll::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(43, 18, 63, 0.36);
+    }
+    html.dark .blueprint-scroll::-webkit-scrollbar-thumb {
+      background-color: rgba(255, 255, 255, 0.18);
+    }
+    html.dark .blueprint-scroll::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(255, 255, 255, 0.32);
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="flex min-h-screen">
+    <!-- Sidebar (Desktop) -->
+    <aside id="sidebar" class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 p-5 justify-between z-30">
+      <div>
+        <div class="flex items-center gap-3 px-2 mb-7">
+          <div>
+            <h1 class="text-sm font-extrabold tracking-tight leading-none">Command Centre</h1>
+            <p class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4] mt-1">Starts Dec 21, 2026</p>
+          </div>
+        </div>
+        <nav id="desktopNav" class="relative space-y-1.5">
+          <div id="desktopNavPill" aria-hidden="true"></div>
+          <button onclick="switchTab('overview')" data-tab="overview" class="sidebar-link active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Overview
+          </button>
+          <button onclick="switchTab('planner')" data-tab="planner" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+            <i data-lucide="calendar-clock" class="w-4 h-4"></i> Daily Planner
+          </button>
+          <button onclick="switchTab('learning')" data-tab="learning" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+            <i data-lucide="graduation-cap" class="w-4 h-4"></i> Learning Centre
+          </button>
+          <button onclick="switchTab('reading')" data-tab="reading" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+            <i data-lucide="book-open" class="w-4 h-4"></i> Reading Tracker
+          </button>
+          <button onclick="switchTab('exercise')" data-tab="exercise" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+            <i data-lucide="activity" class="w-4 h-4"></i> Exercise
+          </button>
+          <button onclick="switchTab('control')" data-tab="control" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+            <i data-lucide="shield" class="w-4 h-4"></i> Control
+          </button>
+          <button onclick="switchTab('calendar')" data-tab="calendar" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i> Calendar
+          </button>
+          <button onclick="switchTab('analytics')" data-tab="analytics" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Analytics
+          </button>
+          <button onclick="switchTab('settings')" data-tab="settings" class="sidebar-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold">
+            <i data-lucide="settings" class="w-4 h-4"></i> Settings
+          </button>
+        </nav>
+      </div>
+
+      <div class="space-y-3 pt-4 border-t border-white/40 dark:border-white/10">
+        <button onclick="toggleTheme()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold glass-surface">
+          <span class="flex items-center gap-2"><i data-lucide="sun-moon" class="w-4 h-4"></i> Appearance</span>
+          <span id="themeLabel" class="opacity-70">Light</span>
+        </button>
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 border border-emerald-500/20">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Local Auto-Save Active
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 lg:pl-64 pb-24 lg:pb-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- Top Header -->
+        <header class="flex flex-wrap items-center justify-between gap-4 mb-7">
+          <div>
+            <p id="todayDateText" class="text-xs font-bold uppercase tracking-widest text-[#5A4B66] dark:text-[#B6A6C4]">Friday, December 18, 2026</p>
+            <h2 id="pageTitle" class="font-serif-num text-4xl sm:text-5xl mt-1">Command Overview</h2>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <div class="glass-surface px-4 py-2 rounded-xl flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-limeaccent"></span>
+              <span id="countdownBadge" class="text-xs font-bold">Day 1 / 90</span>
+            </div>
+            <button onclick="toggleTheme()" class="lg:hidden glass-surface p-2.5 rounded-xl" title="Toggle Theme">
+              <i data-lucide="sun-moon" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </header>
+
+        <!-- TAB: OVERVIEW -->
+        <section id="tab-overview" class="tab-pane active space-y-6">
+          <!-- Hero Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+            <div class="card p-6 lg:col-span-2 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-[#5A4B66] dark:text-[#B6A6C4]">Daily Execution Score</span>
+                <span id="scoreStatusPill" class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10">• Getting Started</span>
+              </div>
+              <div class="my-4 flex items-baseline gap-2">
+                <span id="heroScore" class="font-serif-num text-6xl sm:text-7xl">0</span>
+                <span class="text-sm font-bold text-[#5A4B66] dark:text-[#B6A6C4]">/ 100</span>
+              </div>
+              <div class="space-y-2">
+                <div class="h-2.5 rounded-full bg-plum/10 dark:bg-white/10 overflow-hidden">
+                  <div id="heroScoreBar" class="h-full bg-plum dark:bg-limeaccent transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-[#5A4B66] dark:text-[#B6A6C4]">
+                  <span>Complete timetable blocks, exercise, and reading.</span>
+                  <span id="heroBlocksMeta" class="font-bold">0 / 16 blocks</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-[#5A4B66] dark:text-[#B6A6C4]">Priority 1 · Excel</span>
+                <i data-lucide="sheet" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+              </div>
+              <div class="my-4">
+                <div id="heroExcelPct" class="font-serif-num text-6xl">0%</div>
+                <p id="heroExcelMeta" class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] mt-1">0 / 12 lessons done</p>
+              </div>
+              <div class="h-2 rounded-full bg-plum/10 dark:bg-white/10 overflow-hidden">
+                <div id="heroExcelBar" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="card p-6 flex flex-col justify-between">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-[#5A4B66] dark:text-[#B6A6C4]">Priority 2 · Markets</span>
+                <i data-lucide="trending-up" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+              </div>
+              <div class="my-4">
+                <div id="heroTradingPct" class="font-serif-num text-6xl">0%</div>
+                <p id="heroTradingMeta" class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] mt-1">0 / 10 lessons done</p>
+              </div>
+              <div class="h-2 rounded-full bg-plum/10 dark:bg-white/10 overflow-hidden">
+                <div id="heroTradingBar" class="h-full bg-indigo-500 transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Status Strip -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-plum/10 dark:bg-white/10 flex items-center justify-center"><i data-lucide="landmark" class="w-4 h-4"></i></div>
+                <div>
+                  <p class="text-xs font-bold">ACCA Tuition</p>
+                  <p id="overviewAccaTime" class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4]">5:00 PM – 7:00 PM</p>
+                </div>
+              </div>
+              <button onclick="switchTab('settings')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-plum/10 dark:bg-white/10">Edit</button>
+            </div>
+
+            <div class="card p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center"><i data-lucide="activity" class="w-4 h-4 text-amber-600 dark:text-amber-400"></i></div>
+                <div>
+                  <p class="text-xs font-bold">Daily Exercise</p>
+                  <p id="overviewExMeta" class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4]">0 / 7 days</p>
+                </div>
+              </div>
+              <button id="overviewExBtn" onclick="toggleTodayExercise()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-plum/10 dark:bg-white/10">Mark</button>
+            </div>
+
+            <div class="card p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center"><i data-lucide="shield" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i></div>
+                <div>
+                  <p class="text-xs font-bold">Control Shield</p>
+                  <p id="overviewControlMeta" class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4]">Day 0 · Wood</p>
+                </div>
+              </div>
+              <button onclick="switchTab('control')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-plum/10 dark:bg-white/10">Open</button>
+            </div>
+
+            <div class="card p-4 flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-teal-500/15 flex items-center justify-center"><i data-lucide="book-open" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i></div>
+                <div>
+                  <p class="text-xs font-bold">Daily Reading</p>
+                  <p id="overviewReadMeta" class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4]">0 / 20 mins</p>
+                </div>
+              </div>
+              <button onclick="logQuickReading()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-plum/10 dark:bg-white/10">Log 20m</button>
+            </div>
+          </div>
+
+          <!-- Calendar Tasks Tile in Overview (Middle / High Priority) -->
+          <div id="overviewCalendarTasksCard" class="card p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-lg font-bold">Calendar Tasks</h3>
+                <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Important tasks and reminders with their due dates.</p>
+              </div>
+              <button onclick="switchTab('calendar')" class="text-xs font-bold underline">Open Calendar →</button>
+            </div>
+            <div id="overviewCalendarTasksList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          </div>
+
+          <!-- Blueprint + Rotation -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="card p-6 lg:col-span-2">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-lg font-bold">Today's Blueprint</h3>
+                  <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Default Monday–Friday schedule with interruptible learning blocks.</p>
+                </div>
+                <button onclick="switchTab('planner')" class="text-xs font-bold underline">Full Planner →</button>
+              </div>
+              <div id="overviewScheduleList" class="blueprint-scroll space-y-2 max-h-80 overflow-y-auto pr-1.5"></div>
+            </div>
+
+            <div class="card p-6">
+              <div class="flex items-center justify-between mb-4">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-[#5A4B66] dark:text-[#B6A6C4]">Today's Rotation</span>
+                <span id="rotationDayPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep">Friday</span>
+              </div>
+              <div id="rotationCardContent" class="space-y-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: DAILY PLANNER -->
+        <section id="tab-planner" class="tab-pane hidden space-y-5">
+          <div class="card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-lg font-bold">Daily Planner</h3>
+                <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Check off each block of your day to update your Daily Execution Score.</p>
+              </div>
+              <span id="plannerProgressPill" class="px-3 py-1 rounded-full text-xs font-bold bg-plum/10 dark:bg-white/10">0 / 16 done</span>
+            </div>
+            <div id="plannerList" class="space-y-2.5"></div>
+          </div>
+        </section>
+
+        <!-- TAB: LEARNING CENTRE -->
+        <section id="tab-learning" class="tab-pane hidden space-y-5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button onclick="switchLearnTrack('excel')" data-track="excel" class="learn-subtab active px-4 py-2 rounded-xl text-xs font-bold">Excel (Leila Gharani)</button>
+            <button onclick="switchLearnTrack('trading')" data-track="trading" class="learn-subtab px-4 py-2 rounded-xl text-xs font-bold">Stock Market & Trading</button>
+            <button onclick="switchLearnTrack('ai')" data-track="ai" class="learn-subtab px-4 py-2 rounded-xl text-xs font-bold">AI Tools & Coding</button>
+          </div>
+          <div class="card p-4 flex flex-wrap items-center gap-2">
+            <input id="newLessonName" type="text" placeholder="New lesson title..." onkeydown="if(event.key==='Enter') addLesson()" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+            <input id="newLessonInstructor" type="text" placeholder="Instructor / notes (optional)" onkeydown="if(event.key==='Enter') addLesson()" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+            <button onclick="addLesson()" class="px-4 py-2 rounded-xl text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shrink-0">+ Add Lesson</button>
+          </div>
+          <div id="learningLessonsContainer" class="space-y-3"></div>
+        </section>
+
+        <!-- TAB: READING TRACKER -->
+        <section id="tab-reading" class="tab-pane hidden space-y-5">
+          <div class="card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-lg font-bold">Personal Library</h3>
+                <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Daily target: 20 minutes. Compact covers with quick delete.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="newBookTitle" type="text" placeholder="Book title" class="px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+                <input id="newBookAuthor" type="text" placeholder="Author" class="px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+                <input id="newBookPages" type="number" placeholder="Pages" class="w-20 px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+                <button onclick="addBook()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep">+ Add Book</button>
+              </div>
+            </div>
+            <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- TAB: EXERCISE -->
+        <section id="tab-exercise" class="tab-pane hidden space-y-5">
+          <div class="card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+              <div>
+                <h3 class="text-lg font-bold">Daily Exercise Tracker (90 mins)</h3>
+                <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Dedicated 90-minute daily block — no prescribed routine.</p>
+              </div>
+              <button id="exerciseTodayBtn" onclick="toggleTodayExercise()" class="px-4 py-2 rounded-xl text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep">Mark Today Complete</button>
+            </div>
+            <div id="exerciseCalendarGrid" class="grid grid-cols-7 sm:grid-cols-10 gap-2"></div>
+          </div>
+        </section>
+
+        <!-- TAB: CONTROL -->
+        <section id="tab-control" class="tab-pane hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="card p-6 flex flex-col items-center text-center">
+              <div class="w-full flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold">Hall of Armor</h3>
+                <span id="treeStageBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Shield 1 · Day 0 / 30 · Wood</span>
+              </div>
+              <div id="treeContainer" class="w-full min-h-[13rem] flex flex-col items-center justify-center my-2"></div>
+              <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] mb-4">Wood → Stone → Metal → Silver → Gold → Platinum. Miss a day and only the active shield cracks.</p>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="checkInControl()" class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">+1 Day Forged</button>
+                <button onclick="simulateMissControl()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400">Simulate Miss</button>
+                <button onclick="resetControlCompletely()" class="px-3 py-2 rounded-xl text-xs font-bold bg-rose-600/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-600/20 transition" title="Reset streak, stars, and shield completely">Reset All</button>
+              </div>
+            </div>
+
+            <div class="card p-6">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-lg font-bold">Control Streak History</h3>
+                  <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Strict daily self-control tracker.</p>
+                </div>
+                <span id="controlStreakCount" class="font-serif-num text-4xl">0d</span>
+              </div>
+              <div id="controlGrid" class="grid grid-cols-10 gap-1.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: CALENDAR & REMINDERS -->
+        <section id="tab-calendar" class="tab-pane hidden space-y-5">
+          <!-- Interactive Calendar & Personal Reminders -->
+          <div class="card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-lg font-bold">Calendar & Reminders</h3>
+                <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Click any date tile to view or add personal reminders for that day.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="changeControlMonth(-1)" class="p-1.5 rounded-lg border border-plum/15 dark:border-white/15 hover:bg-white/60 dark:hover:bg-white/10 transition" title="Previous Month">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <span id="controlCalMonthLabel" class="text-sm font-bold min-w-[130px] text-center">December 2026</span>
+                <button onclick="changeControlMonth(1)" class="p-1.5 rounded-lg border border-plum/15 dark:border-white/15 hover:bg-white/60 dark:hover:bg-white/10 transition" title="Next Month">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <div class="lg:col-span-2">
+                <div class="grid grid-cols-7 gap-1.5 mb-2 text-center text-[10px] font-bold uppercase tracking-wider text-[#5A4B66] dark:text-[#B6A6C4]">
+                  <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+                <div id="controlCalendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+              </div>
+
+              <div class="p-4 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <div>
+                      <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A4B66] dark:text-[#B6A6C4]">Selected Date</p>
+                      <h4 id="selectedCalDateLabel" class="text-sm font-bold mt-0.5">—</h4>
+                    </div>
+                    <span id="selectedCalCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10">0</span>
+                  </div>
+                  <div id="controlDayRemindersList" class="space-y-2 mb-3 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+                <div class="flex flex-col gap-2 pt-3 border-t border-plum/10 dark:border-white/10">
+                  <div class="flex items-center gap-2">
+                    <input id="newControlReminderInput" type="text" placeholder="Add reminder for this day..." onkeydown="if(event.key==='Enter') addControlReminder()" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+                    <button onclick="addControlReminder()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shrink-0">Add</button>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <label for="newControlReminderTime" class="text-[10px] font-bold uppercase tracking-wider text-[#5A4B66] dark:text-[#B6A6C4] shrink-0">Time (optional)</label>
+                    <input id="newControlReminderTime" type="time" onkeydown="if(event.key==='Enter') addControlReminder()" class="flex-1 min-w-0 px-2.5 py-1 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+                  </div>
+                </div>
+                <button id="enableNotifyBtn" onclick="enableBrowserNotifications()" class="mt-2.5 w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25 hover:bg-emerald-500/25 transition">
+                  <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+                  <span id="enableNotifyLabel">Enable Today's Phone Alerts</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: ANALYTICS -->
+        <section id="tab-analytics" class="tab-pane hidden space-y-5">
+          <!-- KPI Summary Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card p-4">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A4B66] dark:text-[#B6A6C4]">Daily Score</p>
+              <p id="anaKpiScore" class="font-serif-num text-4xl mt-1">0%</p>
+            </div>
+            <div class="card p-4">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A4B66] dark:text-[#B6A6C4]">Lessons Done</p>
+              <p id="anaKpiLessons" class="font-serif-num text-4xl mt-1">0</p>
+            </div>
+            <div class="card p-4">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A4B66] dark:text-[#B6A6C4]">Exercise Days</p>
+              <p id="anaKpiExercise" class="font-serif-num text-4xl mt-1">0</p>
+            </div>
+            <div class="card p-4">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A4B66] dark:text-[#B6A6C4]">Control Streak</p>
+              <p id="anaKpiControl" class="font-serif-num text-4xl mt-1">0d</p>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="card p-6 flex flex-col items-center justify-center">
+              <div class="text-center mb-4">
+                <h3 class="text-lg font-bold">Pillar Balance Spider Chart</h3>
+                <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Real-time balance across your 7 core pillars.</p>
+              </div>
+              <div class="w-full max-w-sm mx-auto h-72 flex items-center justify-center">
+                <canvas id="spiderChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card p-6 flex flex-col justify-between">
+              <div class="mb-4">
+                <h3 class="text-lg font-bold">Learning Track Progress</h3>
+                <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Completion percentage across Excel, Trading & AI.</p>
+              </div>
+              <div class="w-full h-72">
+                <canvas id="learningBarChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card p-6 flex flex-col justify-between">
+              <div class="mb-4">
+                <h3 class="text-lg font-bold">Today's Timetable Breakdown</h3>
+                <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Completed vs. remaining daily schedule blocks.</p>
+              </div>
+              <div class="w-full max-w-xs mx-auto h-64 flex items-center justify-center">
+                <canvas id="timetableDoughnutChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card p-6 flex flex-col justify-between">
+              <div class="mb-4">
+                <h3 class="text-lg font-bold">Last 7 Days Exercise</h3>
+                <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Daily 90-minute exercise consistency.</p>
+              </div>
+              <div class="w-full h-64">
+                <canvas id="exerciseBarChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB: SETTINGS -->
+        <section id="tab-settings" class="tab-pane hidden space-y-5">
+          <div class="card p-6 max-w-2xl space-y-4">
+            <h3 class="text-lg font-bold">Settings</h3>
+            <div>
+              <label class="block text-xs font-bold mb-1">90-Day Start Date</label>
+              <input id="settingStartDate" type="date" class="w-full px-3 py-2 rounded-xl text-sm bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">ACCA Tuition Time</label>
+              <input id="settingAccaTime" type="text" class="w-full px-3 py-2 rounded-xl text-sm bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button onclick="saveSettings()" class="px-4 py-2 rounded-xl text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep">Save Settings</button>
+              <button onclick="resetAllData()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400">Reset All to Zero</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed z-40 flex items-center justify-between gap-1">
+    <div id="mobileNavPill" aria-hidden="true"></div>
+    <button onclick="switchTab('overview')" data-tab="overview" class="mobile-nav-btn active flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold"><i data-lucide="layout-dashboard" class="w-4 h-4"></i>Home</button>
+    <button onclick="switchTab('planner')" data-tab="planner" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold"><i data-lucide="calendar-clock" class="w-4 h-4"></i>Plan</button>
+    <button onclick="switchTab('learning')" data-tab="learning" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold"><i data-lucide="graduation-cap" class="w-4 h-4"></i>Learn</button>
+    <button onclick="switchTab('control')" data-tab="control" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold"><i data-lucide="shield" class="w-4 h-4"></i>Control</button>
+    <button onclick="switchTab('calendar')" data-tab="calendar" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold"><i data-lucide="calendar-days" class="w-4 h-4"></i>Cal</button>
+    <button onclick="switchTab('analytics')" data-tab="analytics" class="mobile-nav-btn flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold"><i data-lucide="bar-chart-3" class="w-4 h-4"></i>Stats</button>
+  </nav>
+
+  <!-- Delete Book Modal -->
+  <div id="deleteBookModal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="card p-6 max-w-sm w-full bg-white dark:bg-[#1E122C]">
+      <h4 class="text-base font-bold mb-2">Remove Book?</h4>
+      <p id="deleteBookModalText" class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] mb-4">This will remove the book from your library.</p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeDeleteBookModal()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-plum/10 dark:bg-white/10">Cancel</button>
+        <button onclick="confirmDeleteBook()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'productivity_cmd_centre_v3';
+    let currentLearnTrack = 'excel';
+    let pendingDeleteBookIdx = null;
+    let spiderChartInstance = null;
+    let learningBarChartInstance = null;
+    let timetableDoughnutInstance = null;
+    let exerciseBarChartInstance = null;
+    let controlCalYear = new Date().getFullYear();
+    let controlCalMonth = new Date().getMonth();
+    let selectedControlDate = todayISO();
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function buildDefaultState() {
+      return {
+        theme: 'light',
+        settings: {
+          startDate: '2026-12-21',
+          accaTime: '5:00 PM – 7:00 PM',
+        },
+        timetable: [
+          { time: '7:00 – 7:30 AM', title: 'Wake up and get ready', tag: 'Routine', done: false },
+          { time: '7:30 – 8:30 AM', title: 'Breakfast and commute', tag: 'Commute', done: false },
+          { time: '9:10 – 10:40 AM', title: 'Excel learning (90 mins)', tag: 'Interruptible', done: false },
+          { time: '10:40 – 11:00 AM', title: 'Break / work availability', tag: 'Work', done: false },
+          { time: '11:00 AM – 12:00 PM', title: 'Stock market & trading education (60m)', tag: 'Interruptible', done: false },
+          { time: '12:00 – 12:30 PM', title: 'Work / buffer', tag: 'Work', done: false },
+          { time: '12:30 – 1:15 PM', title: 'Lunch', tag: 'Break', done: false },
+          { time: '1:15 – 1:30 PM', title: 'Remaining break', tag: 'Break', done: false },
+          { time: '1:30 – 2:30 PM', title: 'Practical learning session (60m)', tag: 'Interruptible', done: false },
+          { time: '2:30 – 3:30 PM', title: 'Work / buffer', tag: 'Work', done: false },
+          { time: '3:30 – 4:15 PM', title: 'Commute home', tag: 'Commute', done: false },
+          { time: '4:15 – 5:00 PM', title: 'Relax and refresh', tag: 'Break', done: false },
+          { time: '5:00 – 7:00 PM', title: 'ACCA tuition', tag: 'Fixed', done: false },
+          { time: '7:00 – 7:30 PM', title: 'Dinner', tag: 'Routine', done: false },
+          { time: '7:30 – 9:00 PM', title: 'Exercise (90 mins)', tag: 'Fixed', done: false },
+          { time: '9:15 – 9:35 PM', title: 'Reading (20 mins)', tag: 'Fixed', done: false },
+        ],
+        lessons: {
+          excel: [
+            { name: 'Basic Formulas & Cell References', instructor: 'Leila Gharani', done: false },
+            { name: 'Essential Excel Keyboard Shortcuts', instructor: 'Leila Gharani', done: false },
+            { name: 'Logical Functions (IF, IFS, AND, OR, IFERROR)', instructor: 'Leila Gharani', done: false },
+            { name: 'Lookup Functions (XLOOKUP, VLOOKUP, INDEX/MATCH)', instructor: 'Leila Gharani', done: false },
+            { name: 'Conditional Functions (SUMIFS, COUNTIFS)', instructor: 'Leila Gharani', done: false },
+            { name: 'Text, Date & Time Functions', instructor: 'Leila Gharani', done: false },
+            { name: 'Dynamic Array Functions', instructor: 'Leila Gharani', done: false },
+            { name: 'Tables & Conditional Formatting', instructor: 'Leila Gharani', done: false },
+            { name: 'Pivot Tables & Pivot Charts', instructor: 'Leila Gharani', done: false },
+            { name: 'Power Query Foundations', instructor: 'Leila Gharani', done: false },
+            { name: 'Interactive Excel Dashboards', instructor: 'Leila Gharani', done: false },
+            { name: 'Basic Macros & VBA', instructor: 'Leila Gharani', done: false },
+          ],
+          trading: [
+            { name: '1. Introduction to Stock Markets', instructor: 'Zerodha Varsity · Shares, IPOs, exchanges, indices, order types', done: false },
+            { name: '2. Technical Analysis', instructor: 'Zerodha Varsity · Candlesticks, charts, indicators, support and resistance', done: false },
+            { name: '3. Fundamental Analysis', instructor: 'Zerodha Varsity · Financial statements, ratios, company valuation', done: false },
+            { name: '4. Futures Trading', instructor: 'Zerodha Varsity · Derivatives, leverage, margins and hedging', done: false },
+            { name: '5. Options Trading', instructor: 'Zerodha Varsity · Calls, puts, strategies and options pricing', done: false },
+          ],
+          ai: [
+            { name: 'ChatGPT for Productivity & Research', instructor: 'TBD / Undecided', done: false },
+            { name: 'Python Fundamentals in Google Colab', instructor: 'TBD / Undecided', done: false },
+            { name: 'AI-Assisted Coding with Cursor', instructor: 'TBD / Undecided', done: false },
+            { name: 'Build an AI Stock Analysis Dashboard', instructor: 'TBD / Undecided', done: false },
+          ],
+        },
+        books: [
+          { title: 'Atomic Habits', author: 'James Clear', totalPages: 320, currentPage: 0 },
+          { title: 'The Psychology of Money', author: 'Morgan Housel', totalPages: 256, currentPage: 0 },
+          { title: 'Deep Work', author: 'Cal Newport', totalPages: 296, currentPage: 0 },
+        ],
+        readingMinutesToday: 0,
+        exerciseLog: {},
+        lastActiveDate: todayISO(),
+        control: {
+          streak: 0,
+          shieldStreak: 0,
+          completedTrees: 0,
+          withered: false,
+          missedDays: [],
+          reminders: {},
+        },
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return buildDefaultState();
+        const parsed = JSON.parse(raw);
+        return { ...buildDefaultState(), ...parsed };
+      } catch (e) {
+        return buildDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('themeLabel').textContent = state.theme === 'dark' ? 'Dark' : 'Light';
+      saveState();
+      renderSpiderChart();
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-pane').forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('active');
+      });
+      const el = document.getElementById(`tab-${tab}`);
+      if (el) {
+        el.classList.remove('hidden');
+        el.classList.add('active');
+      }
+      document.querySelectorAll('.sidebar-link').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      document.querySelectorAll('.mobile-nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      moveMobileNavPill(tab);
+      moveDesktopNavPill(tab);
+      if (tab === 'analytics') renderSpiderChart();
+      if (tab === 'calendar') renderControlCalendar();
+    }
+
+    function moveDesktopNavPill(tab) {
+      const nav = document.getElementById('desktopNav');
+      const pill = document.getElementById('desktopNavPill');
+      if (!nav || !pill) return;
+      const activeBtn = tab
+        ? nav.querySelector(`.sidebar-link[data-tab="${tab}"]`)
+        : nav.querySelector('.sidebar-link.active');
+      if (!activeBtn) return;
+      pill.style.height = `${activeBtn.offsetHeight}px`;
+      pill.style.transform = `translateY(${activeBtn.offsetTop}px)`;
+    }
+
+    function moveMobileNavPill(tab) {
+      const nav = document.getElementById('mobileBottomNav');
+      const pill = document.getElementById('mobileNavPill');
+      if (!nav || !pill) return;
+      const activeBtn = tab
+        ? nav.querySelector(`.mobile-nav-btn[data-tab="${tab}"]`)
+        : nav.querySelector('.mobile-nav-btn.active');
+      if (!activeBtn) return;
+      pill.style.width = `${activeBtn.offsetWidth}px`;
+      pill.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+    }
+
+    function renderOverview() {
+      const doneBlocks = state.timetable.filter(t => t.done).length;
+      const totalBlocks = state.timetable.length || 1;
+      const score = Math.round((doneBlocks / totalBlocks) * 100);
+
+      const heroScore = document.getElementById('heroScore');
+      if (heroScore) heroScore.textContent = score;
+      const heroScoreBar = document.getElementById('heroScoreBar');
+      if (heroScoreBar) heroScoreBar.style.width = `${score}%`;
+      const heroBlocksMeta = document.getElementById('heroBlocksMeta');
+      if (heroBlocksMeta) heroBlocksMeta.textContent = `${doneBlocks} / ${state.timetable.length} blocks`;
+
+      const pill = document.getElementById('scoreStatusPill');
+      if (pill) {
+        pill.textContent = score >= 80 ? '• Locked In' : score >= 40 ? '• Building Momentum' : '• Getting Started';
+      }
+
+      const excelDone = state.lessons.excel.filter(l => l.done).length;
+      const excelPct = Math.round((excelDone / state.lessons.excel.length) * 100);
+      const tradingDone = state.lessons.trading.filter(l => l.done).length;
+      const tradingPct = Math.round((tradingDone / state.lessons.trading.length) * 100);
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const setWidth = (id, val) => { const el = document.getElementById(id); if (el) el.style.width = `${val}%`; };
+
+      setText('heroExcelPct', `${excelPct}%`);
+      setText('heroExcelMeta', `${excelDone} / ${state.lessons.excel.length} lessons done`);
+      setWidth('heroExcelBar', excelPct);
+
+      setText('heroTradingPct', `${tradingPct}%`);
+      setText('heroTradingMeta', `${tradingDone} / ${state.lessons.trading.length} lessons done`);
+      setWidth('heroTradingBar', tradingPct);
+
+      setText('overviewAccaTime', state.settings.accaTime);
+      setText('overviewReadMeta', `${state.readingMinutesToday || 0} / 20 mins`);
+
+      const sched = document.getElementById('overviewScheduleList');
+      if (sched) {
+        sched.innerHTML = state.timetable.slice(0, 6).map((t, i) => `
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/40 dark:bg-white/5 border border-white/40 dark:border-white/10 cursor-pointer">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTimetable(${i})" class="w-4 h-4 accent-[#2B123F] dark:accent-[#C8F542]" />
+              <div class="min-w-0">
+                <p class="text-xs font-bold truncate ${t.done ? 'line-through opacity-50' : ''}">${t.title}</p>
+                <p class="text-[10px] text-[#5A4B66] dark:text-[#B6A6C4]">${t.time}</p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-plum/10 dark:bg-white/10 shrink-0">${t.tag}</span>
+          </label>
+        `).join('');
+      }
+
+      const dayName = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+      setText('rotationDayPill', dayName);
+      const rot = document.getElementById('rotationCardContent');
+      if (rot) {
+        rot.innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+            <p class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">Priority 1</p>
+            <p class="text-xs font-bold mt-0.5">Excel Mastery (90 mins)</p>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
+            <p class="text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-300">Priority 2</p>
+            <p class="text-xs font-bold mt-0.5">Stock Market & Trading (60 mins)</p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+            <p class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">Daily Non-Negotiable</p>
+            <p class="text-xs font-bold mt-0.5">Exercise (90m) · Reading (20m)</p>
+          </div>
+        `;
+      }
+
+      renderOverviewCalendarTasks();
+      renderSpiderChart();
+    }
+
+    function renderOverviewCalendarTasks() {
+      const listEl = document.getElementById('overviewCalendarTasksList');
+      if (!listEl) return;
+      const remindersMap = (state.control && state.control.reminders) || {};
+      const today = todayISO();
+      const allTasks = [];
+
+      Object.keys(remindersMap).sort().forEach(iso => {
+        (remindersMap[iso] || []).forEach((r, idx) => {
+          allTasks.push({ iso, idx, text: r.text, time: r.time || '', done: !!r.done });
+        });
+      });
+
+      if (!allTasks.length) {
+        listEl.innerHTML = `
+          <div class="col-span-full p-4 rounded-xl bg-white/35 dark:bg-white/5 border border-dashed border-plum/20 dark:border-white/15 flex items-center justify-between gap-3">
+            <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">No calendar tasks yet. Add one on any date in the Calendar tab and it will appear here.</p>
+            <button onclick="switchTab('calendar')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shrink-0">+ Add Task</button>
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = allTasks.map(t => {
+        const isToday = t.iso === today;
+        const formattedDate = new Date(t.iso + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        const timePart = t.time ? ` · ${formatReminderTime(t.time)}` : '';
+        const dateLabel = (isToday ? `Due: Today (${formattedDate})` : `Due: ${formattedDate}`) + timePart;
+        return `
+          <div class="p-3.5 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 flex items-start justify-between gap-2.5">
+            <label class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer">
+              <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleControlReminder('${t.iso}', ${t.idx})" class="mt-0.5 w-4 h-4 accent-[#2B123F] dark:accent-[#C8F542] shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-bold leading-snug ${t.done ? 'line-through opacity-50' : ''} break-words">${t.text}</p>
+                <span class="inline-block mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${isToday ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-plum/10 dark:bg-white/10 text-[#5A4B66] dark:text-[#B6A6C4]'}">${dateLabel}</span>
+              </div>
+            </label>
+            <button onclick="deleteControlReminder('${t.iso}', ${t.idx})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded shrink-0" title="Delete task">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function formatReminderTime(timeStr) {
+      if (!timeStr) return '';
+      const parts = timeStr.split(':');
+      if (parts.length < 2) return timeStr;
+      let h = parseInt(parts[0], 10);
+      const m = parts[1];
+      if (isNaN(h)) return timeStr;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${m} ${ampm}`;
+    }
+
+    function renderSpiderChart() {
+      const doneBlocks = state.timetable.filter(t => t.done).length;
+      const totalBlocks = state.timetable.length || 1;
+      const score = Math.round((doneBlocks / totalBlocks) * 100);
+
+      const excelDone = state.lessons.excel.filter(l => l.done).length;
+      const excelPct = state.lessons.excel.length ? Math.round((excelDone / state.lessons.excel.length) * 100) : 0;
+      const tradingDone = state.lessons.trading.filter(l => l.done).length;
+      const tradingPct = state.lessons.trading.length ? Math.round((tradingDone / state.lessons.trading.length) * 100) : 0;
+      const aiDone = state.lessons.ai.filter(l => l.done).length;
+      const aiPct = state.lessons.ai.length ? Math.round((aiDone / state.lessons.ai.length) * 100) : 0;
+
+      const totalLessonsDone = excelDone + tradingDone + aiDone;
+      const exDoneCount = Object.values(state.exerciseLog || {}).filter(Boolean).length;
+      const totalControlDays = ((state.control && state.control.completedTrees) || 0) * 30 + ((state.control && state.control.streak) || 0);
+      const readingPct = Math.min(100, Math.round(((state.readingMinutesToday || 0) / 20) * 100));
+      const exWeekPct = Math.min(100, Math.round((exDoneCount / 7) * 100));
+      const controlPct = Math.min(100, Math.round((((state.control && state.control.streak) || 0) / 30) * 100));
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('anaKpiScore', `${score}%`);
+      setText('anaKpiLessons', totalLessonsDone);
+      setText('anaKpiExercise', exDoneCount);
+      setText('anaKpiControl', `${totalControlDays}d`);
+
+      if (typeof Chart === 'undefined') return;
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#F7F4FA' : '#1D0B2B';
+      const gridColor = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(29,11,43,0.1)';
+      const accent = isDark ? '#C8F542' : '#2B123F';
+      const accentBg = isDark ? 'rgba(200,245,66,0.22)' : 'rgba(43,18,63,0.18)';
+
+      // 1. Spider / Radar Chart
+      const spiderEl = document.getElementById('spiderChart');
+      if (spiderEl) {
+        if (spiderChartInstance) spiderChartInstance.destroy();
+        spiderChartInstance = new Chart(spiderEl, {
+          type: 'radar',
+          data: {
+            labels: ['Execution', 'Excel', 'Trading', 'AI Tools', 'Reading', 'Exercise', 'Control'],
+            datasets: [{
+              label: 'Progress (%)',
+              data: [score, excelPct, tradingPct, aiPct, readingPct, exWeekPct, controlPct],
+              backgroundColor: accentBg,
+              borderColor: accent,
+              borderWidth: 2,
+              pointBackgroundColor: accent,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 0,
+                max: 100,
+                ticks: { display: false },
+                grid: { color: gridColor },
+                angleLines: { color: gridColor },
+                pointLabels: { color: textColor, font: { size: 11, weight: 'bold' } },
+              },
+            },
+            plugins: { legend: { display: false } },
+          },
+        });
+      }
+
+      // 2. Learning Track Bar Chart
+      const learnEl = document.getElementById('learningBarChart');
+      if (learnEl) {
+        if (learningBarChartInstance) learningBarChartInstance.destroy();
+        learningBarChartInstance = new Chart(learnEl, {
+          type: 'bar',
+          data: {
+            labels: ['Excel', 'Trading', 'AI Tools'],
+            datasets: [{
+              label: 'Completion (%)',
+              data: [excelPct, tradingPct, aiPct],
+              backgroundColor: ['#10B981', '#6366F1', '#F59E0B'],
+              borderRadius: 10,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { color: textColor } },
+              x: { grid: { display: false }, ticks: { color: textColor, font: { weight: 'bold' } } },
+            },
+            plugins: { legend: { display: false } },
+          },
+        });
+      }
+
+      // 3. Today's Timetable Doughnut Chart
+      const ttEl = document.getElementById('timetableDoughnutChart');
+      if (ttEl) {
+        if (timetableDoughnutInstance) timetableDoughnutInstance.destroy();
+        timetableDoughnutInstance = new Chart(ttEl, {
+          type: 'doughnut',
+          data: {
+            labels: ['Completed', 'Remaining'],
+            datasets: [{
+              data: [doneBlocks, Math.max(0, state.timetable.length - doneBlocks)],
+              backgroundColor: [accent, isDark ? 'rgba(255,255,255,0.12)' : 'rgba(43,18,63,0.12)'],
+              borderWidth: 0,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: { legend: { position: 'bottom', labels: { color: textColor } } },
+          },
+        });
+      }
+
+      // 4. Last 7 Days Exercise Bar Chart
+      const exEl = document.getElementById('exerciseBarChart');
+      if (exEl) {
+        const labels = [];
+        const vals = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          labels.push(d.toLocaleDateString('en-US', { weekday: 'short' }));
+          vals.push(state.exerciseLog && state.exerciseLog[iso] ? 90 : 0);
+        }
+        if (exerciseBarChartInstance) exerciseBarChartInstance.destroy();
+        exerciseBarChartInstance = new Chart(exEl, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Minutes',
+              data: vals,
+              backgroundColor: '#F59E0B',
+              borderRadius: 8,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 0, max: 100, grid: { color: gridColor }, ticks: { color: textColor } },
+              x: { grid: { display: false }, ticks: { color: textColor } },
+            },
+            plugins: { legend: { display: false } },
+          },
+        });
+      }
+    }
+
+    function addBook() {
+      const titleEl = document.getElementById('newBookTitle');
+      const authorEl = document.getElementById('newBookAuthor');
+      const pagesEl = document.getElementById('newBookPages');
+      const title = titleEl ? titleEl.value.trim() : '';
+      if (!title) return;
+      const author = (authorEl && authorEl.value.trim()) || 'Unknown Author';
+      const totalPages = Math.max(1, parseInt(pagesEl && pagesEl.value, 10) || 200);
+      state.books.push({ title, author, totalPages, currentPage: 0 });
+      if (titleEl) titleEl.value = '';
+      if (authorEl) authorEl.value = '';
+      if (pagesEl) pagesEl.value = '';
+      saveState();
+      renderAll();
+    }
+
+    function updateBookPage(idx, val) {
+      const b = state.books[idx];
+      if (!b) return;
+      const n = Math.max(0, Math.min(b.totalPages, parseInt(val, 10) || 0));
+      b.currentPage = n;
+      saveState();
+      renderAll();
+    }
+
+    function stepBookPage(idx, delta) {
+      const b = state.books[idx];
+      if (!b) return;
+      updateBookPage(idx, b.currentPage + delta);
+    }
+
+    function openDeleteBookModal(idx) {
+      pendingDeleteBookIdx = idx;
+      const b = state.books[idx];
+      const text = document.getElementById('deleteBookModalText');
+      if (text && b) text.textContent = `Remove "${b.title}" from your library?`;
+      const modal = document.getElementById('deleteBookModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeDeleteBookModal() {
+      pendingDeleteBookIdx = null;
+      const modal = document.getElementById('deleteBookModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function confirmDeleteBook() {
+      if (pendingDeleteBookIdx !== null) {
+        state.books.splice(pendingDeleteBookIdx, 1);
+        saveState();
+        renderAll();
+      }
+      closeDeleteBookModal();
+    }
+
+    function logQuickReading() {
+      state.readingMinutesToday = (state.readingMinutesToday || 0) + 20;
+      const meta = document.getElementById('overviewReadMeta');
+      if (meta) meta.textContent = `${state.readingMinutesToday} / 20 mins`;
+      saveState();
+      renderOverview();
+    }
+
+    function renderBooks() {
+      const grid = document.getElementById('booksGrid');
+      if (!grid) return;
+      const readMeta = document.getElementById('overviewReadMeta');
+      if (readMeta) readMeta.textContent = `${state.readingMinutesToday || 0} / 20 mins`;
+      if (!state.books.length) {
+        grid.innerHTML = '<p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] col-span-full">No books yet. Add one above!</p>';
+        return;
+      }
+      const coverColors = [
+        'from-plum to-indigo-900',
+        'from-emerald-700 to-teal-900',
+        'from-amber-600 to-orange-800',
+        'from-rose-700 to-pink-900',
+        'from-slate-700 to-zinc-900',
+      ];
+      grid.innerHTML = state.books.map((b, i) => {
+        const pct = b.totalPages ? Math.round((b.currentPage / b.totalPages) * 100) : 0;
+        const grad = coverColors[i % coverColors.length];
+        const initials = (b.title || 'B').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+        return `
+          <div class="p-4 rounded-xl bg-white/50 dark:bg-white/5 border border-white/50 dark:border-white/10 flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <!-- Compact Book Cover Design -->
+              <div class="w-11 h-16 rounded-r-md rounded-l-sm bg-gradient-to-br ${grad} text-white shadow-md shrink-0 relative overflow-hidden flex items-center justify-center border-l-4 border-white/25">
+                <div class="absolute inset-y-0 left-0 w-1.5 bg-black/25"></div>
+                <span class="font-serif-num text-sm tracking-wide opacity-95">${initials}</span>
+              </div>
+              <div class="flex-1 min-w-0 flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h4 class="text-sm font-bold truncate">${b.title}</h4>
+                  <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] truncate">${b.author}</p>
+                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10">${pct}% read</span>
+                </div>
+                <button onclick="openDeleteBookModal(${i})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded shrink-0" title="Remove Book">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                <span>${b.currentPage} / ${b.totalPages} pages</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="h-2 rounded-full bg-plum/10 dark:bg-white/10 overflow-hidden mb-2">
+                <div class="h-full bg-teal-500 transition-all" style="width: ${pct}%"></div>
+              </div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <button onclick="stepBookPage(${i}, -1)" class="w-9 h-8 rounded-lg text-sm font-extrabold bg-plum/10 dark:bg-white/10 hover:bg-plum/20 dark:hover:bg-white/20 transition flex items-center justify-center" title="Previous Page">−</button>
+                <span class="text-xs font-bold tabular-nums">${b.currentPage} <span class="opacity-60 font-medium">/ ${b.totalPages}</span></span>
+                <button onclick="stepBookPage(${i}, 1)" class="w-9 h-8 rounded-lg text-sm font-extrabold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep hover:opacity-90 transition flex items-center justify-center" title="Next Page">+</button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function toggleTodayExercise() {
+      const iso = todayISO();
+      state.exerciseLog[iso] = !state.exerciseLog[iso];
+      saveState();
+      renderAll();
+    }
+
+    function toggleExerciseDate(iso) {
+      state.exerciseLog[iso] = !state.exerciseLog[iso];
+      saveState();
+      renderAll();
+    }
+
+    function renderExercise() {
+      const grid = document.getElementById('exerciseCalendarGrid');
+      if (!grid) return;
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const today = todayISO();
+      const doneCount = Object.values(state.exerciseLog).filter(Boolean).length;
+
+      const ovExMeta = document.getElementById('overviewExMeta');
+      if (ovExMeta) ovExMeta.textContent = `${doneCount} / 7 days`;
+      const ovExBtn = document.getElementById('overviewExBtn');
+      if (ovExBtn) ovExBtn.textContent = state.exerciseLog[today] ? 'Done ✓' : 'Mark';
+      const exTodayBtn = document.getElementById('exerciseTodayBtn');
+      if (exTodayBtn) exTodayBtn.textContent = state.exerciseLog[today] ? 'Today Completed ✓' : 'Mark Today Complete';
+
+      grid.innerHTML = Array.from({ length: daysInMonth }, (_, i) => {
+        const d = i + 1;
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const done = !!state.exerciseLog[iso];
+        const isToday = iso === today;
+        return `
+          <button onclick="toggleExerciseDate('${iso}')" class="aspect-square rounded-xl flex items-center justify-center text-xs font-bold border transition ${
+            done
+              ? 'bg-amber-500 text-white border-amber-400 shadow-sm'
+              : isToday
+                ? 'bg-limeaccent/40 dark:bg-limeaccent/20 border-limeaccent'
+                : 'bg-white/45 dark:bg-white/5 border-white/50 dark:border-white/10 hover:bg-white/75 dark:hover:bg-white/15'
+          }">${d}</button>`;
+      }).join('');
+    }
+
+    function getShieldMaterial(streak, withered) {
+      if (withered) return { name: 'Cracked', tier: -1, primary: '#52525B', secondary: '#27272A', rim: '#71717A', accent: '#F43F5E', sheen: 'rgba(255,255,255,0.08)' };
+      if (streak < 5) return { name: 'Wood', tier: 0, primary: '#8B5A2B', secondary: '#5C3A21', rim: '#A16207', accent: '#D97706', sheen: 'rgba(255,235,205,0.18)' };
+      if (streak < 10) return { name: 'Stone', tier: 1, primary: '#78716C', secondary: '#44403C', rim: '#A8A29E', accent: '#D6D3D1', sheen: 'rgba(255,255,255,0.2)' };
+      if (streak < 15) return { name: 'Metal', tier: 2, primary: '#64748B', secondary: '#334155', rim: '#94A3B8', accent: '#CBD5E1', sheen: 'rgba(255,255,255,0.28)' };
+      if (streak < 20) return { name: 'Silver', tier: 3, primary: '#E2E8F0', secondary: '#94A3B8', rim: '#F8FAFC', accent: '#FFFFFF', sheen: 'rgba(255,255,255,0.45)' };
+      if (streak < 25) return { name: 'Gold', tier: 4, primary: '#F59E0B', secondary: '#B45309', rim: '#FDE68A', accent: '#FEF3C7', sheen: 'rgba(255,251,235,0.42)' };
+      return { name: 'Platinum', tier: 5, primary: '#E0F2FE', secondary: '#7DD3FC', rim: '#FFFFFF', accent: '#38BDF8', sheen: 'rgba(255,255,255,0.65)' };
+    }
+
+    function buildShieldSVG(streak, withered, uid = 'active') {
+      const m = getShieldMaterial(streak, withered);
+      const gid = `shieldGrad_${uid}`;
+      const rgid = `shieldRim_${uid}`;
+
+      // Wood grain planks (Tier 0)
+      const woodTexture = m.tier === 0 ? `
+        <path d="M58 26 L58 122 M80 20 L80 132 M102 26 L102 122" stroke="#3E2723" stroke-width="1.6" opacity="0.45"/>
+        <circle cx="48" cy="44" r="2.2" fill="#44403C"/><circle cx="112" cy="44" r="2.2" fill="#44403C"/>
+        <circle cx="48" cy="88" r="2.2" fill="#44403C"/><circle cx="112" cy="88" r="2.2" fill="#44403C"/>
+      ` : '';
+
+      // Stone texture cracks (Tier 1)
+      const stoneTexture = m.tier === 1 ? `
+        <path d="M46 46 L62 56 L58 72 M112 52 L98 62 L104 78 M70 96 L82 108" stroke="#292524" stroke-width="1.4" fill="none" opacity="0.45"/>
+      ` : '';
+
+      // Progressive engraving unlocked at Metal+ (Tier 2+)
+      const innerBorder = m.tier >= 2 ? `
+        <path d="M80 24 L114 36 C114 78 106 106 80 124 C54 106 46 78 46 36 Z" fill="none" stroke="${m.accent}" stroke-width="1.8" opacity="0.85"/>
+      ` : '';
+
+      // Silver/Gold/Platinum crest emblem (Tier 3+)
+      const crest = m.tier >= 3 ? `
+        <path d="M80 42 L91 66 L112 72 L91 79 L80 104 L69 79 L48 72 L69 66 Z" fill="${m.accent}" opacity="0.9"/>
+        <circle cx="80" cy="72" r="6" fill="${m.secondary}" stroke="${m.rim}" stroke-width="1.5"/>
+      ` : m.tier === 2 ? `
+        <path d="M80 46 L80 102 M58 72 L102 72" stroke="${m.accent}" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+      ` : '';
+
+      // Gold & Platinum radiant outer diamond sparkles
+      const sparkles = m.tier >= 4 ? `
+        <circle cx="32" cy="34" r="3" fill="${m.accent}" opacity="0.85"/>
+        <circle cx="128" cy="40" r="2.5" fill="${m.accent}" opacity="0.85"/>
+        <circle cx="122" cy="110" r="3" fill="${m.accent}" opacity="0.75"/>
+      ` : '';
+
+      // Platinum glowing aura
+      const aura = m.tier === 5 ? `<ellipse cx="80" cy="76" rx="56" ry="62" fill="#38BDF8" opacity="0.18"/>` : '';
+
+      // Shatter crack overlay when missed
+      const crackSvg = withered ? `
+        <path d="M62 24 L76 54 L68 72 L86 96 L78 128 M76 54 L106 66 M68 72 L46 84" stroke="#F43F5E" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      ` : '';
+
+      return `<svg viewBox="0 0 160 152" class="w-44 h-44">
+        <defs>
+          <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${m.primary}"/>
+            <stop offset="55%" stop-color="${m.secondary}"/>
+            <stop offset="100%" stop-color="${m.primary}"/>
+          </linearGradient>
+          <linearGradient id="${rgid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${m.rim}"/>
+            <stop offset="100%" stop-color="${m.secondary}"/>
+          </linearGradient>
+        </defs>
+        ${aura}
+        <!-- Shield Shadow -->
+        <ellipse cx="80" cy="142" rx="34" ry="6" fill="#000000" opacity="0.18"/>
+        <!-- Shield Body -->
+        <path d="M80 14 L126 30 C126 82 114 116 80 136 C46 116 34 82 34 30 Z" fill="url(#${gid})" stroke="url(#${rgid})" stroke-width="5.5" stroke-linejoin="round"/>
+        <!-- Diagonal Gloss Sheen -->
+        <path d="M80 18 L120 32 L52 108 C42 90 38 64 38 33 Z" fill="${m.sheen}"/>
+        ${woodTexture}
+        ${stoneTexture}
+        ${innerBorder}
+        ${crest}
+        ${sparkles}
+        ${crackSvg}
+      </svg>`;
+    }
+
+    function renderControl() {
+      if (!state.control.reminders) state.control.reminders = {};
+      if (typeof state.control.completedTrees !== 'number') state.control.completedTrees = 0;
+      if (typeof state.control.shieldStreak !== 'number') state.control.shieldStreak = state.control.streak;
+      if (!Array.isArray(state.control.missedDays)) state.control.missedDays = [];
+
+      const completedMonths = state.control.completedTrees;
+      const mat = getShieldMaterial(state.control.shieldStreak, state.control.withered);
+      document.getElementById('treeStageBadge').textContent = `${completedMonths > 0 ? `★ ${completedMonths} mo · ` : ''}Day ${state.control.streak} / 30 · ${mat.name}`;
+
+      // Update Overview mini-status label
+      const ovCtrl = document.getElementById('overviewControlMeta');
+      if (ovCtrl) ovCtrl.textContent = `${completedMonths > 0 ? `★${completedMonths} · ` : ''}Day ${state.control.streak} · ${mat.name}`;
+
+      // Render a single shield with small golden stars above it showing completed months
+      const maxVisibleStars = Math.min(completedMonths, 5);
+      const starSpacing = 22;
+      const starsStartX = 80 - ((maxVisibleStars - 1) * starSpacing) / 2;
+      const starsSvg = completedMonths > 0
+        ? Array.from({ length: maxVisibleStars }, (_, i) => {
+            const sx = starsStartX + i * starSpacing;
+            return `<g transform="translate(${sx}, 12)">
+              <path d="M0 -8 L2.3 -2.6 L8 -2.1 L3.7 1.7 L5 7.4 L0 4.4 L-5 7.4 L-3.7 1.7 L-8 -2.1 L-2.3 -2.6 Z" fill="#FACC15" stroke="#B45309" stroke-width="0.9"/>
+            </g>`;
+          }).join('') + (completedMonths > 5 ? `<text x="80" y="28" text-anchor="middle" font-size="10" font-weight="800" fill="#FACC15">+${completedMonths - 5}</text>` : '')
+        : '';
+
+      const singleShieldInner = buildShieldSVG(state.control.shieldStreak, state.control.withered, 'main')
+        .replace(/<svg[^>]*>/, '')
+        .replace(/<\/svg>/, '');
+
+      const rackSvg = `
+        <svg viewBox="0 0 160 184" class="w-44 h-48 overflow-visible">
+          ${starsSvg}
+          <g transform="translate(0, 28)">
+            ${singleShieldInner}
+          </g>
+        </svg>
+        <p class="text-[11px] font-bold text-[#5A4B66] dark:text-[#B6A6C4] mt-1">
+          ${completedMonths > 0 ? `${completedMonths} Month${completedMonths === 1 ? '' : 's'} Completed ★ · ${mat.name} (${state.control.streak}/30d)` : `${mat.name} · ${state.control.streak} / 30 days`}
+        </p>
+      `;
+
+      const box = document.getElementById('treeContainer');
+      box.className = 'w-full min-h-[13rem] flex flex-col items-center justify-end my-2';
+      box.innerHTML = rackSvg;
+
+      const totalDays = completedMonths * 30 + state.control.streak;
+      document.getElementById('controlStreakCount').textContent = `${totalDays}d`;
+      document.getElementById('controlGrid').innerHTML = Array.from({ length: 30 }, (_, i) => {
+        const dayNum = i + 1;
+        const isMissed = state.control.missedDays.includes(dayNum);
+        const active = i < state.control.streak && !isMissed;
+        const m = getShieldMaterial(i, false);
+        if (isMissed) {
+          return `<div class="aspect-square rounded-md flex items-center justify-center text-[10px] font-bold bg-zinc-900 text-rose-400 border border-rose-500/50 shadow-inner" title="Day ${dayNum} missed">${dayNum}</div>`;
+        }
+        return `<div class="aspect-square rounded-md flex items-center justify-center text-[10px] font-bold ${active ? 'text-white shadow-sm' : 'bg-plum/10 dark:bg-white/10 text-[#5A4B66] dark:text-[#B6A6C4]'}" ${active ? `style="background:${m.secondary}; border:1px solid ${m.rim};"` : ''}>${dayNum}</div>`;
+      }).join('');
+    }
+
+    function changeControlMonth(delta) {
+      controlCalMonth += delta;
+      if (controlCalMonth < 0) { controlCalMonth = 11; controlCalYear -= 1; }
+      else if (controlCalMonth > 11) { controlCalMonth = 0; controlCalYear += 1; }
+      renderControlCalendar();
+    }
+
+    function selectControlDate(iso) {
+      selectedControlDate = iso;
+      renderControlCalendar();
+    }
+
+    function renderControlCalendar() {
+      const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      document.getElementById('controlCalMonthLabel').textContent = `${monthNames[controlCalMonth]} ${controlCalYear}`;
+      const firstDay = new Date(controlCalYear, controlCalMonth, 1).getDay();
+      const daysInMonth = new Date(controlCalYear, controlCalMonth + 1, 0).getDate();
+      const today = todayISO();
+      const remindersMap = state.control.reminders || {};
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += '<div></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mm = String(controlCalMonth + 1).padStart(2, '0');
+        const dd = String(d).padStart(2, '0');
+        const iso = `${controlCalYear}-${mm}-${dd}`;
+        const items = remindersMap[iso] || [];
+        const hasPending = items.some(r => !r.done);
+        const isSelected = iso === selectedControlDate;
+        const isToday = iso === today;
+        const previewHtml = items.slice(0, 2).map(r => `
+          <div class="w-full text-[9px] leading-tight truncate px-1.5 py-0.5 rounded-md ${
+            r.done
+              ? 'line-through opacity-50 bg-slate-400/20'
+              : isSelected
+                ? 'bg-white/20 text-white dark:bg-plum/20 dark:text-plum-deep font-semibold'
+                : 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 font-semibold'
+          }">${r.text}</div>`).join('');
+        const moreHtml = items.length > 2
+          ? `<div class="text-[8px] font-bold opacity-70 pl-1">+${items.length - 2} more</div>`
+          : '';
+        const fullDateLabel = new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        const popoverItemsHtml = items.length
+          ? items.map(r => `
+            <div class="flex items-start gap-1.5 text-[11px] leading-snug">
+              <span class="mt-1 w-1.5 h-1.5 rounded-full shrink-0 ${r.done ? 'bg-slate-400' : 'bg-emerald-500'}"></span>
+              <span class="${r.done ? 'line-through opacity-55' : 'font-medium'} break-words">${r.text}</span>
+            </div>`).join('')
+          : '<p class="text-[11px] opacity-60">No reminders for this day.</p>';
+        html += `
+          <button onclick="selectControlDate('${iso}')" class="cal-day-tile min-h-[82px] rounded-xl p-1.5 flex flex-col items-start justify-start gap-1 text-left border ${
+            isSelected
+              ? 'bg-plum text-white dark:bg-limeaccent dark:text-plum-deep border-transparent shadow-md'
+              : isToday
+                ? 'bg-limeaccent/40 dark:bg-limeaccent/20 border-limeaccent font-bold'
+                : 'bg-white/45 dark:bg-white/5 border-white/50 dark:border-white/10 hover:bg-white/95 dark:hover:bg-[#2A1B3D]'
+          }">
+            <div class="w-full flex items-center justify-between">
+              <span class="text-xs font-bold">${d}</span>
+              ${items.length ? `<span class="w-1.5 h-1.5 rounded-full ${hasPending ? (isSelected ? 'bg-limeaccent dark:bg-plum-deep' : 'bg-emerald-500') : 'bg-slate-400'}"></span>` : ''}
+            </div>
+            <div class="w-full flex flex-col gap-0.5 min-w-0">${previewHtml}${moreHtml}</div>
+            <div class="cal-day-popover absolute left-1/2 bottom-full mb-2 w-56 p-3 rounded-xl bg-white dark:bg-[#1E122C] text-[#1D0B2B] dark:text-[#F7F4FA] border border-plum/15 dark:border-white/20 shadow-2xl text-left z-50">
+              <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-plum/10 dark:border-white/10">
+                <span class="text-[11px] font-extrabold">${fullDateLabel}</span>
+                <span class="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-plum/10 dark:bg-white/10">${items.length} item${items.length === 1 ? '' : 's'}</span>
+              </div>
+              <div class="space-y-1.5 max-h-40 overflow-y-auto">${popoverItemsHtml}</div>
+            </div>
+          </button>`;
+      }
+      document.getElementById('controlCalendarGrid').innerHTML = html;
+
+      const parsed = new Date(selectedControlDate + 'T00:00:00');
+      document.getElementById('selectedCalDateLabel').textContent = parsed.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+      const list = remindersMap[selectedControlDate] || [];
+      document.getElementById('selectedCalCount').textContent = list.length;
+
+      const container = document.getElementById('controlDayRemindersList');
+      if (!list.length) {
+        container.innerHTML = '<p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">No reminders set for this date.</p>';
+      } else {
+        container.innerHTML = list.map((r, i) => `
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/60 dark:bg-white/10 border border-white/50 dark:border-white/10">
+            <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
+              <input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleControlReminder('${selectedControlDate}', ${i})" class="w-3.5 h-3.5 accent-[#2B123F] dark:accent-[#C8F542]" />
+              <div class="min-w-0">
+                <span class="block text-xs font-medium truncate ${r.done ? 'line-through opacity-50' : ''}">${r.text}</span>
+                ${r.time ? `<span class="block text-[10px] font-bold text-[#5A4B66] dark:text-[#B6A6C4]">${formatReminderTime(r.time)}</span>` : ''}
+              </div>
+            </label>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="downloadReminderICS('${selectedControlDate}', ${i})" class="text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 p-1 rounded" title="Add to Phone Calendar Alarm (.ics)">
+                <i data-lucide="bell-plus" class="w-3.5 h-3.5"></i>
+              </button>
+              <button onclick="deleteControlReminder('${selectedControlDate}', ${i})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded" title="Delete reminder">
+                <i data-lucide="x" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>`).join('');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function enableBrowserNotifications() {
+      const label = document.getElementById('enableNotifyLabel');
+      if (!('Notification' in window)) {
+        if (label) label.textContent = 'Use bell icon for Phone Alarm';
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === 'granted') {
+          if (label) label.textContent = 'Phone Alerts Active ✓';
+          checkTodayRemindersNotification(true);
+        } else {
+          if (label) label.textContent = 'Blocked — use bell icon (.ics)';
+        }
+      });
+    }
+
+    function checkTodayRemindersNotification(force = false) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const today = todayISO();
+      const pending = ((state.control.reminders || {})[today] || []).filter(r => !r.done);
+      if (!pending.length && !force) return;
+      if (pending.length) {
+        new Notification(`Tasks Due Today (${pending.length})`, {
+          body: pending.map(p => '• ' + p.text).join('\n'),
+        });
+      } else if (force) {
+        new Notification('90-Day Command Centre', {
+          body: 'Alerts enabled! You will be reminded when tasks are due today.',
+        });
+      }
+    }
+
+    function downloadReminderICS(iso, idx) {
+      const item = ((state.control.reminders || {})[iso] || [])[idx];
+      if (!item) return;
+      const d = iso.replace(/-/g, '');
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//90-Day Command Centre//EN',
+        'BEGIN:VEVENT',
+        `UID:${Date.now()}@commandcentre`,
+        `DTSTAMP:${d}T033000Z`,
+        `DTSTART:${d}T090000`,
+        `DTEND:${d}T093000`,
+        `SUMMARY:${item.text.replace(/\n/g, ' ')}`,
+        'DESCRIPTION:Reminder from your 90-Day Productivity Command Centre.',
+        'BEGIN:VALARM',
+        'TRIGGER:-PT0M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:${item.text.replace(/\n/g, ' ')}`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR',
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `reminder-${iso}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function addControlReminder() {
+      const input = document.getElementById('newControlReminderInput');
+      const timeInput = document.getElementById('newControlReminderTime');
+      const text = input.value.trim();
+      if (!text) return;
+      const time = timeInput ? timeInput.value : '';
+      if (!state.control.reminders) state.control.reminders = {};
+      if (!state.control.reminders[selectedControlDate]) state.control.reminders[selectedControlDate] = [];
+      state.control.reminders[selectedControlDate].push({ text, time, done: false });
+      input.value = '';
+      if (timeInput) timeInput.value = '';
+      saveState();
+      renderControlCalendar();
+      renderOverviewCalendarTasks();
+    }
+
+    function toggleControlReminder(iso, idx) {
+      if (!state.control.reminders || !state.control.reminders[iso]) return;
+      state.control.reminders[iso][idx].done = !state.control.reminders[iso][idx].done;
+      saveState();
+      renderControlCalendar();
+      renderOverviewCalendarTasks();
+    }
+
+    function deleteControlReminder(iso, idx) {
+      if (!state.control.reminders || !state.control.reminders[iso]) return;
+      state.control.reminders[iso].splice(idx, 1);
+      if (!state.control.reminders[iso].length) delete state.control.reminders[iso];
+      saveState();
+      renderControlCalendar();
+      renderOverviewCalendarTasks();
+    }
+
+    function toggleControlReminder(iso, idx) {
+      if (!state.control.reminders || !state.control.reminders[iso]) return;
+      state.control.reminders[iso][idx].done = !state.control.reminders[iso][idx].done;
+      saveState();
+      renderControlCalendar();
+    }
+
+    function deleteControlReminder(iso, idx) {
+      if (!state.control.reminders || !state.control.reminders[iso]) return;
+      state.control.reminders[iso].splice(idx, 1);
+      if (!state.control.reminders[iso].length) delete state.control.reminders[iso];
+      saveState();
+      renderControlCalendar();
+    }
+
+    function checkInControl() {
+      if (typeof state.control.completedTrees !== 'number') state.control.completedTrees = 0;
+      if (typeof state.control.shieldStreak !== 'number') state.control.shieldStreak = state.control.streak;
+      if (!Array.isArray(state.control.missedDays)) state.control.missedDays = [];
+      state.control.withered = false;
+      state.control.streak += 1;
+      state.control.shieldStreak += 1;
+      // After 30 consistent days, permanently lock in this month's star and start the next 30-day cycle
+      if (state.control.streak >= 30) {
+        state.control.completedTrees += 1;
+        state.control.streak = 0;
+        state.control.shieldStreak = 0;
+        state.control.missedDays = [];
+      }
+      saveState();
+      renderAll();
+    }
+
+    function simulateMissControl() {
+      // Darken only the missed day, keep the day count continuing, and burn/reset the shield back to Wood
+      if (!Array.isArray(state.control.missedDays)) state.control.missedDays = [];
+      state.control.withered = true;
+      state.control.streak += 1;
+      state.control.shieldStreak = 0;
+      if (!state.control.missedDays.includes(state.control.streak)) {
+        state.control.missedDays.push(state.control.streak);
+      }
+      if (state.control.streak >= 30) {
+        state.control.completedTrees += 1;
+        state.control.streak = 0;
+        state.control.shieldStreak = 0;
+        state.control.missedDays = [];
+      }
+      saveState();
+      renderAll();
+    }
+
+    function replantControl() {
+      state.control.withered = false;
+      state.control.streak = 0;
+      state.control.shieldStreak = 0;
+      state.control.missedDays = [];
+      saveState();
+      renderAll();
+    }
+
+    function resetControlCompletely() {
+      state.control.streak = 0;
+      state.control.shieldStreak = 0;
+      state.control.completedTrees = 0;
+      state.control.withered = false;
+      state.control.missedDays = [];
+      saveState();
+      renderAll();
+    }
+
+    function resetAllData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = buildDefaultState();
+      renderAll();
+    }
+
+    function renderAll() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('themeLabel').textContent = state.theme === 'dark' ? 'Dark' : 'Light';
+      document.getElementById('settingStartDate').value = state.settings.startDate;
+      document.getElementById('settingAccaTime').value = state.settings.accaTime;
+      document.getElementById('todayDateText').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+      const startD = new Date(state.settings.startDate + 'T00:00:00');
+      const nowD = new Date(todayISO() + 'T00:00:00');
+      const diffDays = Math.floor((nowD - startD) / 86400000) + 1;
+      const badge = document.getElementById('countdownBadge');
+      if (badge) {
+        badge.textContent = diffDays < 1 ? `Starts in ${1 - diffDays}d` : diffDays > 90 ? '90 Days Complete' : `Day ${diffDays} / 90`;
+      }
+      renderOverview();
+      renderPlanner();
+      renderLearning();
+      renderBooks();
+      renderExercise();
+      renderControl();
+      renderControlCalendar();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function toggleTimetable(idx) {
+      if (!state.timetable[idx]) return;
+      state.timetable[idx].done = !state.timetable[idx].done;
+      saveState();
+      renderAll();
+    }
+
+    function renderPlanner() {
+      const list = document.getElementById('plannerList');
+      if (!list) return;
+      const done = state.timetable.filter(t => t.done).length;
+      const pill = document.getElementById('plannerProgressPill');
+      if (pill) pill.textContent = `${done} / ${state.timetable.length} done`;
+      list.innerHTML = state.timetable.map((t, i) => `
+        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 cursor-pointer hover:bg-white/65 dark:hover:bg-white/10 transition">
+          <div class="flex items-center gap-3 min-w-0">
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTimetable(${i})" class="w-4 h-4 accent-[#2B123F] dark:accent-[#C8F542] shrink-0" />
+            <div class="min-w-0">
+              <p class="text-sm font-bold truncate ${t.done ? 'line-through opacity-50' : ''}">${t.title}</p>
+              <p class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4]">${t.time}</p>
+            </div>
+          </div>
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10 shrink-0">${t.tag}</span>
+        </label>
+      `).join('');
+    }
+
+    function switchLearnTrack(track) {
+      currentLearnTrack = track;
+      document.querySelectorAll('.learn-subtab').forEach(b => {
+        b.classList.toggle('active', b.dataset.track === track);
+      });
+      renderLearning();
+    }
+
+    function toggleLesson(track, idx) {
+      if (!state.lessons[track] || !state.lessons[track][idx]) return;
+      state.lessons[track][idx].done = !state.lessons[track][idx].done;
+      saveState();
+      renderAll();
+    }
+
+    function addLesson() {
+      const nameEl = document.getElementById('newLessonName');
+      const instEl = document.getElementById('newLessonInstructor');
+      const name = nameEl ? nameEl.value.trim() : '';
+      if (!name) return;
+      const instructor = (instEl && instEl.value.trim()) || 'Self-paced';
+      if (!state.lessons[currentLearnTrack]) state.lessons[currentLearnTrack] = [];
+      state.lessons[currentLearnTrack].push({ name, instructor, done: false });
+      if (nameEl) nameEl.value = '';
+      if (instEl) instEl.value = '';
+      saveState();
+      renderAll();
+    }
+
+    function deleteLesson(track, idx) {
+      if (!state.lessons[track]) return;
+      state.lessons[track].splice(idx, 1);
+      saveState();
+      renderAll();
+    }
+
+    function renderLearning() {
+      const container = document.getElementById('learningLessonsContainer');
+      if (!container) return;
+      const list = state.lessons[currentLearnTrack] || [];
+      if (!list.length) {
+        container.innerHTML = '<div class="card p-5 text-xs text-[#5A4B66] dark:text-[#B6A6C4]">No lessons yet in this category. Add one above!</div>';
+        return;
+      }
+      container.innerHTML = list.map((l, i) => `
+        <div class="card p-4 flex items-center justify-between gap-3">
+          <label class="flex items-start gap-3 min-w-0 flex-1 cursor-pointer">
+            <input type="checkbox" ${l.done ? 'checked' : ''} onchange="toggleLesson('${currentLearnTrack}', ${i})" class="mt-0.5 w-4 h-4 accent-[#2B123F] dark:accent-[#C8F542] shrink-0" />
+            <div class="min-w-0">
+              <p class="text-sm font-bold ${l.done ? 'line-through opacity-50' : ''}">${l.name}</p>
+              <p class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4] mt-0.5">${l.instructor || ''}</p>
+            </div>
+          </label>
+          <button onclick="deleteLesson('${currentLearnTrack}', ${i})" class="text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg shrink-0" title="Delete lesson">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function saveSettings() {
+      const startEl = document.getElementById('settingStartDate');
+      const accaEl = document.getElementById('settingAccaTime');
+      if (startEl && startEl.value) state.settings.startDate = startEl.value;
+      if (accaEl && accaEl.value.trim()) state.settings.accaTime = accaEl.value.trim();
+      saveState();
+      renderAll();
+    }
+
+    // Auto-sync with Laptop/Phone Clock & Detect Day Rollover
+    function syncWithSystemClock() {
+      const today = todayISO();
+      if (!state.lastActiveDate) {
+        state.lastActiveDate = today;
+        saveState();
+        return;
+      }
+      if (state.lastActiveDate !== today) {
+        // Day has passed on the system clock — reset daily checklist & reading minutes
+        state.timetable.forEach(t => { t.done = false; });
+        state.readingMinutesToday = 0;
+        selectedControlDate = today;
+        const now = new Date();
+        controlCalYear = now.getFullYear();
+        controlCalMonth = now.getMonth();
+        state.lastActiveDate = today;
+        saveState();
+        renderAll();
+        checkTodayRemindersNotification(false);
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncWithSystemClock();
+      renderAll();
+      moveMobileNavPill();
+      moveDesktopNavPill();
+      checkTodayRemindersNotification(false);
+      // Re-check every 30 seconds so midnight rollover happens automatically while pinned/open
+      setInterval(syncWithSystemClock, 30000);
+    });
+
+    window.addEventListener('resize', () => {
+      moveMobileNavPill();
+      moveDesktopNavPill();
+    });
+  </script>
+</body>
+</html>
