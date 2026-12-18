@@ -407,7 +407,7 @@
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-1 lg:pl-64 pb-24 lg:pb-10">
+    <main class="flex-1 min-w-0 w-full lg:pl-64 pb-24 lg:pb-10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <!-- Top Header -->
         <header class="flex flex-wrap items-center justify-between gap-4 mb-7">
@@ -471,7 +471,7 @@
               </div>
               <div class="my-4">
                 <div id="heroTradingPct" class="font-serif-num text-6xl">0%</div>
-                <p id="heroTradingMeta" class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] mt-1">0 / 10 lessons done</p>
+                <p id="heroTradingMeta" class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] mt-1">0 / 5 lessons done</p>
               </div>
               <div class="h-2 rounded-full bg-plum/10 dark:bg-white/10 overflow-hidden">
                 <div id="heroTradingBar" class="h-full bg-indigo-500 transition-all duration-500" style="width: 0%"></div>
@@ -563,26 +563,46 @@
 
         <!-- TAB: DAILY PLANNER -->
         <section id="tab-planner" class="tab-pane hidden space-y-5">
-          <div class="card p-6">
+          <div class="card p-4 sm:p-6 overflow-hidden">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-              <div>
+              <div class="min-w-0">
                 <h3 class="text-lg font-bold">Daily Planner</h3>
                 <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Check off each block of your day to update your Daily Execution Score.</p>
               </div>
-              <span id="plannerProgressPill" class="px-3 py-1 rounded-full text-xs font-bold bg-plum/10 dark:bg-white/10">0 / 16 done</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="plannerProgressPill" class="px-3 py-1 rounded-full text-xs font-bold bg-plum/10 dark:bg-white/10">0 / 16 done</span>
+                <button id="toggleEditPlannerBtn" onclick="toggleSectionEdit('planner')" class="w-8 h-8 rounded-full flex items-center justify-center bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shadow-sm hover:scale-105 transition" title="Open edit mode">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </button>
+              </div>
             </div>
+
+            <!-- Collapsible Add / Edit Block Form -->
+            <div id="plannerEditPanel" class="hidden p-3.5 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 mb-4 flex flex-wrap items-center gap-2">
+              <input id="plannerBlockTime" type="text" placeholder="Time (e.g. 9:00 – 10:00 AM)" onkeydown="if(event.key==='Enter') savePlannerBlock()" class="flex-1 min-w-[150px] px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+              <input id="plannerBlockTitle" type="text" placeholder="Block title..." onkeydown="if(event.key==='Enter') savePlannerBlock()" class="flex-[2] min-w-[180px] px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+              <input id="plannerBlockTag" type="text" placeholder="Tag (e.g. Fixed)" onkeydown="if(event.key==='Enter') savePlannerBlock()" class="w-28 px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+              <button id="plannerSaveBtn" onclick="savePlannerBlock()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shrink-0">+ Add Block</button>
+              <button id="plannerCancelBtn" onclick="cancelEditPlannerBlock()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 shrink-0">Cancel</button>
+            </div>
+
             <div id="plannerList" class="space-y-2.5"></div>
           </div>
         </section>
 
         <!-- TAB: LEARNING CENTRE -->
         <section id="tab-learning" class="tab-pane hidden space-y-5">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <button onclick="switchLearnTrack('excel')" data-track="excel" class="learn-subtab active px-4 py-2 rounded-xl text-xs font-bold">Excel (Leila Gharani)</button>
-            <button onclick="switchLearnTrack('trading')" data-track="trading" class="learn-subtab px-4 py-2 rounded-xl text-xs font-bold">Stock Market & Trading</button>
-            <button onclick="switchLearnTrack('ai')" data-track="ai" class="learn-subtab px-4 py-2 rounded-xl text-xs font-bold">AI Tools & Coding</button>
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="switchLearnTrack('excel')" data-track="excel" class="learn-subtab active px-4 py-2 rounded-xl text-xs font-bold">Excel (Leila Gharani)</button>
+              <button onclick="switchLearnTrack('trading')" data-track="trading" class="learn-subtab px-4 py-2 rounded-xl text-xs font-bold">Stock Market & Trading</button>
+              <button onclick="switchLearnTrack('ai')" data-track="ai" class="learn-subtab px-4 py-2 rounded-xl text-xs font-bold">AI Tools & Coding</button>
+            </div>
+            <button id="toggleEditLearningBtn" onclick="toggleSectionEdit('learning')" class="w-8 h-8 rounded-full flex items-center justify-center bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shadow-sm hover:scale-105 transition shrink-0" title="Open edit mode">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
           </div>
-          <div class="card p-4 flex flex-wrap items-center gap-2">
+          <div id="learningEditPanel" class="hidden card p-4 flex flex-wrap items-center gap-2">
             <input id="newLessonName" type="text" placeholder="New lesson title..." onkeydown="if(event.key==='Enter') addLesson()" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
             <input id="newLessonInstructor" type="text" placeholder="Instructor / notes (optional)" onkeydown="if(event.key==='Enter') addLesson()" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
             <button onclick="addLesson()" class="px-4 py-2 rounded-xl text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shrink-0">+ Add Lesson</button>
@@ -598,12 +618,15 @@
                 <h3 class="text-lg font-bold">Personal Library</h3>
                 <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Daily target: 20 minutes. Compact covers with quick delete.</p>
               </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <input id="newBookTitle" type="text" placeholder="Book title" class="px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
-                <input id="newBookAuthor" type="text" placeholder="Author" class="px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
-                <input id="newBookPages" type="number" placeholder="Pages" class="w-20 px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
-                <button onclick="addBook()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep">+ Add Book</button>
-              </div>
+              <button id="toggleEditReadingBtn" onclick="toggleSectionEdit('reading')" class="w-8 h-8 rounded-full flex items-center justify-center bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shadow-sm hover:scale-105 transition shrink-0" title="Open edit mode">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div id="readingEditPanel" class="hidden mb-5 p-3 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 flex flex-wrap items-center gap-2">
+              <input id="newBookTitle" type="text" placeholder="Book title" class="flex-1 min-w-[140px] px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+              <input id="newBookAuthor" type="text" placeholder="Author" class="flex-1 min-w-[120px] px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+              <input id="newBookPages" type="number" placeholder="Pages" class="w-20 px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+              <button onclick="addBook()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep">+ Add Book</button>
             </div>
             <div id="booksGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
           </div>
@@ -688,11 +711,16 @@
                       <p class="text-[10px] font-bold uppercase tracking-wider text-[#5A4B66] dark:text-[#B6A6C4]">Selected Date</p>
                       <h4 id="selectedCalDateLabel" class="text-sm font-bold mt-0.5">—</h4>
                     </div>
-                    <span id="selectedCalCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10">0</span>
+                    <div class="flex items-center gap-1.5">
+                      <span id="selectedCalCount" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10">0</span>
+                      <button id="toggleEditCalendarBtn" onclick="toggleSectionEdit('calendar')" class="w-7 h-7 rounded-full flex items-center justify-center bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shadow-sm hover:scale-105 transition" title="Open edit mode">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
                   </div>
                   <div id="controlDayRemindersList" class="space-y-2 mb-3 max-h-56 overflow-y-auto pr-1"></div>
                 </div>
-                <div class="flex flex-col gap-2 pt-3 border-t border-plum/10 dark:border-white/10">
+                <div id="calendarEditPanel" class="hidden flex flex-col gap-2 pt-3 border-t border-plum/10 dark:border-white/10">
                   <div class="flex items-center gap-2">
                     <input id="newControlReminderInput" type="text" placeholder="Add reminder for this day..." onkeydown="if(event.key==='Enter') addControlReminder()" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
                     <button onclick="addControlReminder()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shrink-0">Add</button>
@@ -826,6 +854,7 @@
     const STORAGE_KEY = 'productivity_cmd_centre_v3';
     let currentLearnTrack = 'excel';
     let pendingDeleteBookIdx = null;
+    let editingBlockIdx = null;
     let spiderChartInstance = null;
     let learningBarChartInstance = null;
     let timetableDoughnutInstance = null;
@@ -833,6 +862,30 @@
     let controlCalYear = new Date().getFullYear();
     let controlCalMonth = new Date().getMonth();
     let selectedControlDate = todayISO();
+    const editMode = { planner: false, learning: false, reading: false, calendar: false };
+
+    function toggleSectionEdit(section) {
+      editMode[section] = !editMode[section];
+      const map = {
+        planner: { panel: 'plannerEditPanel', btn: 'toggleEditPlannerBtn', render: renderPlanner },
+        learning: { panel: 'learningEditPanel', btn: 'toggleEditLearningBtn', render: renderLearning },
+        reading: { panel: 'readingEditPanel', btn: 'toggleEditReadingBtn', render: renderBooks },
+        calendar: { panel: 'calendarEditPanel', btn: 'toggleEditCalendarBtn', render: renderControlCalendar },
+      };
+      const cfg = map[section];
+      if (!cfg) return;
+      const panel = document.getElementById(cfg.panel);
+      const btn = document.getElementById(cfg.btn);
+      if (panel) panel.classList.toggle('hidden', !editMode[section]);
+      if (btn) {
+        btn.innerHTML = `<i data-lucide="${editMode[section] ? 'x' : 'plus'}" class="w-4 h-4"></i>`;
+        btn.title = editMode[section] ? 'Close edit mode' : 'Open edit mode';
+      }
+      if (section === 'planner' && !editMode.planner) cancelEditPlannerBlock();
+      cfg.render();
+      renderOverviewCalendarTasks();
+      if (window.lucide) lucide.createIcons();
+    }
 
     function todayISO() {
       const d = new Date();
@@ -1003,9 +1056,9 @@
       }
 
       const excelDone = state.lessons.excel.filter(l => l.done).length;
-      const excelPct = Math.round((excelDone / state.lessons.excel.length) * 100);
+      const excelPct = state.lessons.excel.length ? Math.round((excelDone / state.lessons.excel.length) * 100) : 0;
       const tradingDone = state.lessons.trading.filter(l => l.done).length;
-      const tradingPct = Math.round((tradingDone / state.lessons.trading.length) * 100);
+      const tradingPct = state.lessons.trading.length ? Math.round((tradingDone / state.lessons.trading.length) * 100) : 0;
 
       const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       const setWidth = (id, val) => { const el = document.getElementById(id); if (el) el.style.width = `${val}%`; };
@@ -1097,9 +1150,9 @@
                 <span class="inline-block mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${isToday ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-plum/10 dark:bg-white/10 text-[#5A4B66] dark:text-[#B6A6C4]'}">${dateLabel}</span>
               </div>
             </label>
-            <button onclick="deleteControlReminder('${t.iso}', ${t.idx})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded shrink-0" title="Delete task">
+            ${editMode.calendar ? `<button onclick="deleteControlReminder('${t.iso}', ${t.idx})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded shrink-0" title="Delete task">
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
+            </button>` : ''}
           </div>`;
       }).join('');
       if (window.lucide) lucide.createIcons();
@@ -1340,7 +1393,7 @@
       const readMeta = document.getElementById('overviewReadMeta');
       if (readMeta) readMeta.textContent = `${state.readingMinutesToday || 0} / 20 mins`;
       if (!state.books.length) {
-        grid.innerHTML = '<p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] col-span-full">No books yet. Add one above!</p>';
+        grid.innerHTML = '<p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] col-span-full">No books yet. Tap + to add one!</p>';
         return;
       }
       const coverColors = [
@@ -1368,9 +1421,9 @@
                   <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] truncate">${b.author}</p>
                   <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10">${pct}% read</span>
                 </div>
-                <button onclick="openDeleteBookModal(${i})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded shrink-0" title="Remove Book">
+                ${editMode.reading ? `<button onclick="openDeleteBookModal(${i})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded shrink-0" title="Remove Book">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                </button>
+                </button>` : ''}
               </div>
             </div>
             <div>
@@ -1389,6 +1442,7 @@
             </div>
           </div>`;
       }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function toggleTodayExercise() {
@@ -1452,24 +1506,20 @@
       const gid = `shieldGrad_${uid}`;
       const rgid = `shieldRim_${uid}`;
 
-      // Wood grain planks (Tier 0)
       const woodTexture = m.tier === 0 ? `
         <path d="M58 26 L58 122 M80 20 L80 132 M102 26 L102 122" stroke="#3E2723" stroke-width="1.6" opacity="0.45"/>
         <circle cx="48" cy="44" r="2.2" fill="#44403C"/><circle cx="112" cy="44" r="2.2" fill="#44403C"/>
         <circle cx="48" cy="88" r="2.2" fill="#44403C"/><circle cx="112" cy="88" r="2.2" fill="#44403C"/>
       ` : '';
 
-      // Stone texture cracks (Tier 1)
       const stoneTexture = m.tier === 1 ? `
         <path d="M46 46 L62 56 L58 72 M112 52 L98 62 L104 78 M70 96 L82 108" stroke="#292524" stroke-width="1.4" fill="none" opacity="0.45"/>
       ` : '';
 
-      // Progressive engraving unlocked at Metal+ (Tier 2+)
       const innerBorder = m.tier >= 2 ? `
         <path d="M80 24 L114 36 C114 78 106 106 80 124 C54 106 46 78 46 36 Z" fill="none" stroke="${m.accent}" stroke-width="1.8" opacity="0.85"/>
       ` : '';
 
-      // Silver/Gold/Platinum crest emblem (Tier 3+)
       const crest = m.tier >= 3 ? `
         <path d="M80 42 L91 66 L112 72 L91 79 L80 104 L69 79 L48 72 L69 66 Z" fill="${m.accent}" opacity="0.9"/>
         <circle cx="80" cy="72" r="6" fill="${m.secondary}" stroke="${m.rim}" stroke-width="1.5"/>
@@ -1477,17 +1527,14 @@
         <path d="M80 46 L80 102 M58 72 L102 72" stroke="${m.accent}" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
       ` : '';
 
-      // Gold & Platinum radiant outer diamond sparkles
       const sparkles = m.tier >= 4 ? `
         <circle cx="32" cy="34" r="3" fill="${m.accent}" opacity="0.85"/>
         <circle cx="128" cy="40" r="2.5" fill="${m.accent}" opacity="0.85"/>
         <circle cx="122" cy="110" r="3" fill="${m.accent}" opacity="0.75"/>
       ` : '';
 
-      // Platinum glowing aura
       const aura = m.tier === 5 ? `<ellipse cx="80" cy="76" rx="56" ry="62" fill="#38BDF8" opacity="0.18"/>` : '';
 
-      // Shatter crack overlay when missed
       const crackSvg = withered ? `
         <path d="M62 24 L76 54 L68 72 L86 96 L78 128 M76 54 L106 66 M68 72 L46 84" stroke="#F43F5E" stroke-width="2.6" fill="none" stroke-linecap="round"/>
       ` : '';
@@ -1505,11 +1552,8 @@
           </linearGradient>
         </defs>
         ${aura}
-        <!-- Shield Shadow -->
         <ellipse cx="80" cy="142" rx="34" ry="6" fill="#000000" opacity="0.18"/>
-        <!-- Shield Body -->
         <path d="M80 14 L126 30 C126 82 114 116 80 136 C46 116 34 82 34 30 Z" fill="url(#${gid})" stroke="url(#${rgid})" stroke-width="5.5" stroke-linejoin="round"/>
-        <!-- Diagonal Gloss Sheen -->
         <path d="M80 18 L120 32 L52 108 C42 90 38 64 38 33 Z" fill="${m.sheen}"/>
         ${woodTexture}
         ${stoneTexture}
@@ -1530,11 +1574,9 @@
       const mat = getShieldMaterial(state.control.shieldStreak, state.control.withered);
       document.getElementById('treeStageBadge').textContent = `${completedMonths > 0 ? `★ ${completedMonths} mo · ` : ''}Day ${state.control.streak} / 30 · ${mat.name}`;
 
-      // Update Overview mini-status label
       const ovCtrl = document.getElementById('overviewControlMeta');
       if (ovCtrl) ovCtrl.textContent = `${completedMonths > 0 ? `★${completedMonths} · ` : ''}Day ${state.control.streak} · ${mat.name}`;
 
-      // Render a single shield with small golden stars above it showing completed months
       const maxVisibleStars = Math.min(completedMonths, 5);
       const starSpacing = 22;
       const starsStartX = 80 - ((maxVisibleStars - 1) * starSpacing) / 2;
@@ -1631,7 +1673,7 @@
             </div>`).join('')
           : '<p class="text-[11px] opacity-60">No reminders for this day.</p>';
         html += `
-          <button onclick="selectControlDate('${iso}')" class="cal-day-tile min-h-[82px] rounded-xl p-1.5 flex flex-col items-start justify-start gap-1 text-left border ${
+          <button onclick="selectControlDate('${iso}')" class="cal-day-tile aspect-square sm:aspect-auto sm:min-h-[82px] rounded-xl p-1 sm:p-1.5 flex flex-col items-start justify-start gap-0.5 sm:gap-1 text-left border ${
             isSelected
               ? 'bg-plum text-white dark:bg-limeaccent dark:text-plum-deep border-transparent shadow-md'
               : isToday
@@ -1642,7 +1684,7 @@
               <span class="text-xs font-bold">${d}</span>
               ${items.length ? `<span class="w-1.5 h-1.5 rounded-full ${hasPending ? (isSelected ? 'bg-limeaccent dark:bg-plum-deep' : 'bg-emerald-500') : 'bg-slate-400'}"></span>` : ''}
             </div>
-            <div class="w-full flex flex-col gap-0.5 min-w-0">${previewHtml}${moreHtml}</div>
+            <div class="hidden sm:flex w-full flex-col gap-0.5 min-w-0">${previewHtml}${moreHtml}</div>
             <div class="cal-day-popover absolute left-1/2 bottom-full mb-2 w-56 p-3 rounded-xl bg-white dark:bg-[#1E122C] text-[#1D0B2B] dark:text-[#F7F4FA] border border-plum/15 dark:border-white/20 shadow-2xl text-left z-50">
               <div class="flex items-center justify-between pb-1.5 mb-2 border-b border-plum/10 dark:border-white/10">
                 <span class="text-[11px] font-extrabold">${fullDateLabel}</span>
@@ -1676,9 +1718,9 @@
               <button onclick="downloadReminderICS('${selectedControlDate}', ${i})" class="text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 p-1 rounded" title="Add to Phone Calendar Alarm (.ics)">
                 <i data-lucide="bell-plus" class="w-3.5 h-3.5"></i>
               </button>
-              <button onclick="deleteControlReminder('${selectedControlDate}', ${i})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded" title="Delete reminder">
+              ${editMode.calendar ? `<button onclick="deleteControlReminder('${selectedControlDate}', ${i})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded" title="Delete reminder">
                 <i data-lucide="x" class="w-3 h-3"></i>
-              </button>
+              </button>` : ''}
             </div>
           </div>`).join('');
       }
@@ -1784,21 +1826,6 @@
       renderOverviewCalendarTasks();
     }
 
-    function toggleControlReminder(iso, idx) {
-      if (!state.control.reminders || !state.control.reminders[iso]) return;
-      state.control.reminders[iso][idx].done = !state.control.reminders[iso][idx].done;
-      saveState();
-      renderControlCalendar();
-    }
-
-    function deleteControlReminder(iso, idx) {
-      if (!state.control.reminders || !state.control.reminders[iso]) return;
-      state.control.reminders[iso].splice(idx, 1);
-      if (!state.control.reminders[iso].length) delete state.control.reminders[iso];
-      saveState();
-      renderControlCalendar();
-    }
-
     function checkInControl() {
       if (typeof state.control.completedTrees !== 'number') state.control.completedTrees = 0;
       if (typeof state.control.shieldStreak !== 'number') state.control.shieldStreak = state.control.streak;
@@ -1806,7 +1833,6 @@
       state.control.withered = false;
       state.control.streak += 1;
       state.control.shieldStreak += 1;
-      // After 30 consistent days, permanently lock in this month's star and start the next 30-day cycle
       if (state.control.streak >= 30) {
         state.control.completedTrees += 1;
         state.control.streak = 0;
@@ -1818,7 +1844,6 @@
     }
 
     function simulateMissControl() {
-      // Darken only the missed day, keep the day count continuing, and burn/reset the shield back to Wood
       if (!Array.isArray(state.control.missedDays)) state.control.missedDays = [];
       state.control.withered = true;
       state.control.streak += 1;
@@ -1891,6 +1916,67 @@
       renderAll();
     }
 
+    function savePlannerBlock() {
+      const timeEl = document.getElementById('plannerBlockTime');
+      const titleEl = document.getElementById('plannerBlockTitle');
+      const tagEl = document.getElementById('plannerBlockTag');
+      const time = timeEl ? timeEl.value.trim() : '';
+      const title = titleEl ? titleEl.value.trim() : '';
+      const tag = (tagEl && tagEl.value.trim()) || 'Custom';
+      if (!title) return;
+      if (editingBlockIdx !== null && state.timetable[editingBlockIdx]) {
+        state.timetable[editingBlockIdx] = {
+          ...state.timetable[editingBlockIdx],
+          time: time || state.timetable[editingBlockIdx].time,
+          title,
+          tag,
+        };
+      } else {
+        state.timetable.push({ time: time || 'Anytime', title, tag, done: false });
+      }
+      cancelEditPlannerBlock();
+      saveState();
+      renderAll();
+    }
+
+    function editPlannerBlock(idx) {
+      const b = state.timetable[idx];
+      if (!b) return;
+      editingBlockIdx = idx;
+      const timeEl = document.getElementById('plannerBlockTime');
+      const titleEl = document.getElementById('plannerBlockTitle');
+      const tagEl = document.getElementById('plannerBlockTag');
+      if (timeEl) timeEl.value = b.time || '';
+      if (titleEl) { titleEl.value = b.title || ''; titleEl.focus(); }
+      if (tagEl) tagEl.value = b.tag || '';
+      const saveBtn = document.getElementById('plannerSaveBtn');
+      const cancelBtn = document.getElementById('plannerCancelBtn');
+      if (saveBtn) saveBtn.textContent = 'Update Block';
+      if (cancelBtn) cancelBtn.classList.remove('hidden');
+    }
+
+    function cancelEditPlannerBlock() {
+      editingBlockIdx = null;
+      const timeEl = document.getElementById('plannerBlockTime');
+      const titleEl = document.getElementById('plannerBlockTitle');
+      const tagEl = document.getElementById('plannerBlockTag');
+      if (timeEl) timeEl.value = '';
+      if (titleEl) titleEl.value = '';
+      if (tagEl) tagEl.value = '';
+      const saveBtn = document.getElementById('plannerSaveBtn');
+      const cancelBtn = document.getElementById('plannerCancelBtn');
+      if (saveBtn) saveBtn.textContent = '+ Add Block';
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+    }
+
+    function deletePlannerBlock(idx) {
+      if (!state.timetable[idx]) return;
+      state.timetable.splice(idx, 1);
+      if (editingBlockIdx === idx) cancelEditPlannerBlock();
+      saveState();
+      renderAll();
+    }
+
     function renderPlanner() {
       const list = document.getElementById('plannerList');
       if (!list) return;
@@ -1898,17 +1984,22 @@
       const pill = document.getElementById('plannerProgressPill');
       if (pill) pill.textContent = `${done} / ${state.timetable.length} done`;
       list.innerHTML = state.timetable.map((t, i) => `
-        <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 cursor-pointer hover:bg-white/65 dark:hover:bg-white/10 transition">
-          <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 hover:bg-white/65 dark:hover:bg-white/10 transition">
+          <label class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
             <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTimetable(${i})" class="w-4 h-4 accent-[#2B123F] dark:accent-[#C8F542] shrink-0" />
             <div class="min-w-0">
               <p class="text-sm font-bold truncate ${t.done ? 'line-through opacity-50' : ''}">${t.title}</p>
               <p class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4]">${t.time}</p>
             </div>
+          </label>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10">${t.tag}</span>
+            ${editMode.planner ? `<button onclick="editPlannerBlock(${i})" class="p-1.5 rounded-lg hover:bg-plum/10 dark:hover:bg-white/10" title="Edit block"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button onclick="deletePlannerBlock(${i})" class="text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg" title="Delete block"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
           </div>
-          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10 shrink-0">${t.tag}</span>
-        </label>
+        </div>
       `).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function switchLearnTrack(track) {
@@ -1952,7 +2043,7 @@
       if (!container) return;
       const list = state.lessons[currentLearnTrack] || [];
       if (!list.length) {
-        container.innerHTML = '<div class="card p-5 text-xs text-[#5A4B66] dark:text-[#B6A6C4]">No lessons yet in this category. Add one above!</div>';
+        container.innerHTML = '<div class="card p-5 text-xs text-[#5A4B66] dark:text-[#B6A6C4]">No lessons yet in this category. Tap + to add one!</div>';
         return;
       }
       container.innerHTML = list.map((l, i) => `
@@ -1964,9 +2055,9 @@
               <p class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4] mt-0.5">${l.instructor || ''}</p>
             </div>
           </label>
-          <button onclick="deleteLesson('${currentLearnTrack}', ${i})" class="text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg shrink-0" title="Delete lesson">
+          ${editMode.learning ? `<button onclick="deleteLesson('${currentLearnTrack}', ${i})" class="text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg shrink-0" title="Delete lesson">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
-          </button>
+          </button>` : ''}
         </div>
       `).join('');
       if (window.lucide) lucide.createIcons();
@@ -1990,7 +2081,6 @@
         return;
       }
       if (state.lastActiveDate !== today) {
-        // Day has passed on the system clock — reset daily checklist & reading minutes
         state.timetable.forEach(t => { t.done = false; });
         state.readingMinutesToday = 0;
         selectedControlDate = today;
@@ -2010,7 +2100,6 @@
       moveMobileNavPill();
       moveDesktopNavPill();
       checkTodayRemindersNotification(false);
-      // Re-check every 30 seconds so midnight rollover happens automatically while pinned/open
       setInterval(syncWithSystemClock, 30000);
     });
 
