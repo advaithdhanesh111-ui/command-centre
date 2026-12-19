@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Command Centre" />
   <meta name="theme-color" content="#2B123F" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="./manifest.json" />
+  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Command%20Centre%22%2C%22short_name%22%3A%22Command%22%2C%22description%22%3A%2290-Day%20Productivity%20Command%20Centre%22%2C%22start_url%22%3A%22.%2F%22%2C%22scope%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22orientation%22%3A%22portrait-primary%22%2C%22background_color%22%3A%22%232B123F%22%2C%22theme_color%22%3A%22%232B123F%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%200%20192%20192%27%253E%253Crect%20width%3D%27192%27%20height%3D%27192%27%20rx%3D%2744%27%20fill%3D%27%25232B123F%27%2F%3E%253Cpath%20d%3D%27M96%2036%20L142%2054%20C142%20102%20128%20134%2096%20154%20C64%20134%2050%20102%2050%2054%20Z%27%20fill%3D%27%2523C8F542%27%2F%3E%253C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%232B123F'/%3E%3Cpath d='M96 36 L142 54 C142 102 128 134 96 154 C64 134 50 102 50 54 Z' fill='%23C8F542'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%232B123F'/%3E%3Cpath d='M96 36 L142 54 C142 102 128 134 96 154 C64 134 50 102 50 54 Z' fill='%23C8F542'/%3E%3C/svg%3E" />
   <title>Command Centre</title>
@@ -2409,7 +2409,34 @@
       moveLearnSubtabPill();
       checkTodayRemindersNotification(false);
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        const swCode = `
+          const CACHE_NAME = 'cmd-centre-inline-v1';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              )
+            );
+            self.clients.claim();
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request)
+                .then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((c) => c.put(event.request, copy)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const swUrl = URL.createObjectURL(new Blob([swCode], { type: 'application/javascript' }));
+        navigator.serviceWorker.register(swUrl, { scope: './' }).catch(() => {});
       }
       setInterval(syncWithSystemClock, 30000);
     });
