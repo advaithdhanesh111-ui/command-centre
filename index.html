@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-title" content="Command Centre" />
   <meta name="theme-color" content="#2B123F" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Command%20Centre%22%2C%22short_name%22%3A%22Command%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%232B123F%22%2C%22theme_color%22%3A%22%232B123F%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520192%2520192%27%253E%253Crect%2520width%3D%27192%27%2520height%3D%27192%27%2520rx%3D%2744%27%2520fill%3D%27%25232B123F%27%2F%253E%253Cpath%2520d%3D%27M96%252036%2520L142%252054%2520C142%2520102%2520128%2520134%252096%2520154%2520C64%2520134%252050%2520102%252050%252054%2520Z%27%2520fill%3D%27%2523C8F542%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%232B123F'/%3E%3Cpath d='M96 36 L142 54 C142 102 128 134 96 154 C64 134 50 102 50 54 Z' fill='%23C8F542'/%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%232B123F'/%3E%3Cpath d='M96 36 L142 54 C142 102 128 134 96 154 C64 134 50 102 50 54 Z' fill='%23C8F542'/%3E%3C/svg%3E" />
   <title>Command Centre</title>
@@ -261,26 +261,64 @@
     }
 
     .learn-subtab {
-      background-color: rgba(255, 255, 255, 0.45);
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow: 0 2px 10px rgba(29, 11, 43, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-      transition: all 0.25s var(--ease-apple);
+      position: relative;
+      z-index: 1;
+      background-color: transparent;
+      border: 1px solid transparent;
+      transition: color 0.28s var(--ease-apple), opacity 0.28s var(--ease-apple);
     }
 
     html.dark .learn-subtab {
+      background-color: transparent;
+      border-color: transparent;
+    }
+
+    .learn-subtab.active {
+      color: #FFFFFF;
+    }
+
+    html.dark .learn-subtab.active {
+      color: #1D0B2B;
+    }
+
+    #learnSubtabBar {
+      position: relative;
+      background-color: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 2px 10px rgba(29, 11, 43, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      border-radius: 1rem;
+      padding: 0.25rem;
+    }
+
+    html.dark #learnSubtabBar {
       background-color: rgba(255, 255, 255, 0.06);
       border-color: rgba(255, 255, 255, 0.12);
     }
 
-    .learn-subtab.active {
+    #learnSubtabPill {
+      position: absolute;
+      top: 0.25rem;
+      bottom: 0.25rem;
+      left: 0;
+      width: 0;
+      border-radius: 0.75rem;
       background-color: rgba(43, 18, 63, 0.88);
-      color: #FFFFFF;
-      border-color: rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 6px 16px rgba(43, 18, 63, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.36s var(--ease-apple), width 0.36s var(--ease-apple);
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform, width;
     }
 
-    html.dark .learn-subtab.active {
-      background-color: rgba(200, 245, 66, 0.9);
-      color: #1D0B2B;
+    html.dark #learnSubtabPill {
+      background-color: rgba(200, 245, 66, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 6px 18px rgba(200, 245, 66, 0.28);
+    }
+
+    .lesson-list-enter {
+      animation: fadeSlideUp 0.32s var(--ease-apple);
     }
 
     @keyframes fadeSlideUp {
@@ -288,6 +326,97 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .tab-pane.active { animation: fadeSlideUp 0.35s var(--ease-apple); }
+
+    /* Smooth accordion reveal for editing panels */
+    .edit-panel {
+      overflow: hidden;
+      max-height: 0;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.985);
+      pointer-events: none;
+      margin-top: 0 !important;
+      margin-bottom: 0 !important;
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      border-width: 0 !important;
+      transition:
+        max-height 0.42s var(--ease-apple),
+        opacity 0.32s var(--ease-apple),
+        transform 0.38s var(--ease-apple),
+        margin 0.35s var(--ease-apple),
+        padding 0.35s var(--ease-apple),
+        border-width 0.25s var(--ease-apple);
+    }
+    .edit-panel.is-open {
+      max-height: 420px;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      border-width: 1px !important;
+    }
+    #plannerEditPanel.is-open { margin-bottom: 1rem !important; padding: 0.875rem !important; }
+    #learningEditPanel.is-open { padding: 1rem !important; }
+    #readingEditPanel.is-open { margin-bottom: 1.25rem !important; padding: 0.75rem !important; }
+    #calendarEditPanel.is-open { padding-top: 0.75rem !important; border-width: 1px 0 0 !important; }
+    /* Smooth fade & pop animation for tile edit/delete icons */
+    @keyframes actionPopIn {
+      from { opacity: 0; transform: scale(0.72) translateX(4px); }
+      to { opacity: 1; transform: scale(1) translateX(0); }
+    }
+    .edit-action-btn {
+      animation: actionPopIn 0.28s var(--ease-apple) both;
+    }
+
+    /* Hide native up/down spinner arrows on number inputs */
+    .no-spinner::-webkit-outer-spin-button,
+    .no-spinner::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .no-spinner {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    /* Lit-up completed state for checklist items (replaces strikethrough) */
+    .checklist-done {
+      background-color: rgba(43, 18, 63, 0.14) !important;
+      border-color: rgba(43, 18, 63, 0.42) !important;
+      box-shadow:
+        0 6px 20px rgba(43, 18, 63, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+    }
+    html.dark .checklist-done {
+      background-color: rgba(200, 245, 66, 0.16) !important;
+      border-color: rgba(200, 245, 66, 0.55) !important;
+      box-shadow:
+        0 0 22px rgba(200, 245, 66, 0.18),
+        inset 0 1px 0 rgba(200, 245, 66, 0.3) !important;
+    }
+
+    /* 0.5s Shield Rank-Up & Crack Animations */
+    @keyframes shieldRankUp {
+      0% { transform: scale(0.82) rotate(-3deg); filter: brightness(1.0); opacity: 0.7; }
+      45% { transform: scale(1.16) rotate(2deg); filter: brightness(1.55) drop-shadow(0 0 22px rgba(250, 204, 21, 0.75)); opacity: 1; }
+      75% { transform: scale(0.96) rotate(-1deg); filter: brightness(1.15); }
+      100% { transform: scale(1) rotate(0deg); filter: brightness(1) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
+    }
+    @keyframes shieldCrack {
+      0% { transform: scale(1) translateX(0); filter: brightness(1); }
+      20% { transform: scale(0.94) translateX(-8px) rotate(-4deg); filter: brightness(1.2) drop-shadow(0 0 18px rgba(244, 63, 94, 0.85)); }
+      40% { transform: scale(0.94) translateX(8px) rotate(4deg); }
+      60% { transform: scale(0.97) translateX(-5px) rotate(-2deg); }
+      80% { transform: scale(0.99) translateX(3px) rotate(1deg); }
+      100% { transform: scale(1) translateX(0) rotate(0deg); filter: brightness(1) drop-shadow(0 0 0 rgba(0, 0, 0, 0)); }
+    }
+    .shield-rank-up {
+      animation: shieldRankUp 0.5s var(--ease-apple) both;
+      transform-origin: center;
+    }
+    .shield-crack {
+      animation: shieldCrack 0.5s ease-out both;
+      transform-origin: center;
+    }
 
     /* Calendar day hover zoom & full info popover */
     .cal-day-tile {
@@ -523,7 +652,7 @@
                   <p id="overviewReadMeta" class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4]">0 / 20 mins</p>
                 </div>
               </div>
-              <button onclick="logQuickReading()" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-plum/10 dark:bg-white/10">Log 20m</button>
+              <button onclick="switchTab('reading')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-plum/10 dark:bg-white/10">Open</button>
             </div>
           </div>
 
@@ -534,7 +663,7 @@
                 <h3 class="text-lg font-bold">Calendar Tasks</h3>
                 <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Important tasks and reminders with their due dates.</p>
               </div>
-              <button onclick="switchTab('calendar')" class="text-xs font-bold underline">Open Calendar →</button>
+              <button onclick="switchTab('calendar')" class="text-xs font-bold">Open Calendar</button>
             </div>
             <div id="overviewCalendarTasksList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
           </div>
@@ -547,7 +676,7 @@
                   <h3 class="text-lg font-bold">Today's Blueprint</h3>
                   <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">Default Monday–Friday schedule with interruptible learning blocks.</p>
                 </div>
-                <button onclick="switchTab('planner')" class="text-xs font-bold underline">Full Planner →</button>
+                <button onclick="switchTab('planner')" class="text-xs font-bold">Full Planner</button>
               </div>
               <div id="overviewScheduleList" class="blueprint-scroll space-y-2 max-h-80 overflow-y-auto pr-1.5"></div>
             </div>
@@ -579,10 +708,14 @@
             </div>
 
             <!-- Collapsible Add / Edit Block Form -->
-            <div id="plannerEditPanel" class="hidden p-3.5 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 mb-4 flex flex-wrap items-center gap-2">
+            <div id="plannerEditPanel" class="edit-panel p-3.5 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 mb-4 flex flex-wrap items-center gap-2">
               <input id="plannerBlockTime" type="text" placeholder="Time (e.g. 9:00 – 10:00 AM)" onkeydown="if(event.key==='Enter') savePlannerBlock()" class="flex-1 min-w-[150px] px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
               <input id="plannerBlockTitle" type="text" placeholder="Block title..." onkeydown="if(event.key==='Enter') savePlannerBlock()" class="flex-[2] min-w-[180px] px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
               <input id="plannerBlockTag" type="text" placeholder="Tag (e.g. Fixed)" onkeydown="if(event.key==='Enter') savePlannerBlock()" class="w-28 px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
+              <label class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/50 dark:bg-white/10 border border-plum/15 dark:border-white/15 cursor-pointer shrink-0 select-none" title="Show this task in Today's Rotation">
+                <input id="plannerBlockInRotation" type="checkbox" class="w-3.5 h-3.5 accent-[#2B123F] dark:accent-[#C8F542]" />
+                <span>In Rotation</span>
+              </label>
               <button id="plannerSaveBtn" onclick="savePlannerBlock()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shrink-0">+ Add Block</button>
               <button id="plannerCancelBtn" onclick="cancelEditPlannerBlock()" class="hidden px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-600 dark:text-rose-300 shrink-0">Cancel</button>
             </div>
@@ -594,7 +727,8 @@
         <!-- TAB: LEARNING CENTRE -->
         <section id="tab-learning" class="tab-pane hidden space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div class="flex flex-wrap items-center gap-2.5">
+            <div id="learnSubtabBar" class="relative flex flex-wrap items-center gap-1">
+              <div id="learnSubtabPill" aria-hidden="true"></div>
               <button onclick="switchLearnTrack('excel')" data-track="excel" class="learn-subtab active px-4 py-2 rounded-xl text-xs font-bold">Excel (Leila Gharani)</button>
               <button onclick="switchLearnTrack('trading')" data-track="trading" class="learn-subtab px-4 py-2 rounded-xl text-xs font-bold">Stock Market & Trading</button>
               <button onclick="switchLearnTrack('ai')" data-track="ai" class="learn-subtab px-4 py-2 rounded-xl text-xs font-bold">AI Tools & Coding</button>
@@ -603,7 +737,7 @@
               <i data-lucide="plus" class="w-4 h-4"></i>
             </button>
           </div>
-          <div id="learningEditPanel" class="hidden card p-4 flex flex-wrap items-center gap-2">
+          <div id="learningEditPanel" class="edit-panel card p-4 flex flex-wrap items-center gap-2">
             <input id="newLessonName" type="text" placeholder="New lesson title..." onkeydown="if(event.key==='Enter') addLesson()" class="flex-1 min-w-[180px] px-3 py-2 rounded-xl text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
             <input id="newLessonInstructor" type="text" placeholder="Instructor / notes (optional)" onkeydown="if(event.key==='Enter') addLesson()" class="flex-1 min-w-[160px] px-3 py-2 rounded-xl text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
             <button onclick="addLesson()" class="px-4 py-2 rounded-xl text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shrink-0">+ Add Lesson</button>
@@ -623,7 +757,7 @@
                 <i data-lucide="plus" class="w-4 h-4"></i>
               </button>
             </div>
-            <div id="readingEditPanel" class="hidden mb-5 p-3 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 flex flex-wrap items-center gap-2">
+            <div id="readingEditPanel" class="edit-panel mb-5 p-3 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 flex flex-wrap items-center gap-2">
               <input id="newBookTitle" type="text" placeholder="Book title" class="flex-1 min-w-[140px] px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
               <input id="newBookAuthor" type="text" placeholder="Author" class="flex-1 min-w-[120px] px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
               <input id="newBookPages" type="number" placeholder="Pages" class="w-20 px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
@@ -721,7 +855,7 @@
                   </div>
                   <div id="controlDayRemindersList" class="space-y-2 mb-3 max-h-56 overflow-y-auto pr-1"></div>
                 </div>
-                <div id="calendarEditPanel" class="hidden flex flex-col gap-2 pt-3 border-t border-plum/10 dark:border-white/10">
+                <div id="calendarEditPanel" class="edit-panel flex flex-col gap-2 pt-3 border-t border-plum/10 dark:border-white/10">
                   <div class="flex items-center gap-2">
                     <input id="newControlReminderInput" type="text" placeholder="Add reminder for this day..." onkeydown="if(event.key==='Enter') addControlReminder()" class="flex-1 min-w-0 px-3 py-1.5 rounded-lg text-xs bg-white/70 dark:bg-white/10 border border-plum/15 dark:border-white/15 outline-none" />
                     <button onclick="addControlReminder()" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shrink-0">Add</button>
@@ -864,6 +998,7 @@
     let controlCalMonth = new Date().getMonth();
     let selectedControlDate = todayISO();
     const editMode = { planner: false, learning: false, reading: false, calendar: false };
+    let lastShieldAnimState = null;
 
     function toggleSectionEdit(section) {
       editMode[section] = !editMode[section];
@@ -877,7 +1012,7 @@
       if (!cfg) return;
       const panel = document.getElementById(cfg.panel);
       const btn = document.getElementById(cfg.btn);
-      if (panel) panel.classList.toggle('hidden', !editMode[section]);
+      if (panel) panel.classList.toggle('is-open', editMode[section]);
       if (btn) {
         btn.innerHTML = `<i data-lucide="${editMode[section] ? 'x' : 'plus'}" class="w-4 h-4"></i>`;
         btn.title = editMode[section] ? 'Close edit mode' : 'Open edit mode';
@@ -903,9 +1038,9 @@
         timetable: [
           { time: '7:00 – 7:30 AM', title: 'Wake up and get ready', tag: 'Routine', done: false },
           { time: '7:30 – 8:30 AM', title: 'Breakfast and commute', tag: 'Commute', done: false },
-          { time: '9:10 – 10:40 AM', title: 'Excel learning (90 mins)', tag: 'Interruptible', done: false },
+          { time: '9:10 – 10:40 AM', title: 'Excel learning (90 mins)', tag: 'Interruptible', done: false, inRotation: true },
           { time: '10:40 – 11:00 AM', title: 'Break / work availability', tag: 'Work', done: false },
-          { time: '11:00 AM – 12:00 PM', title: 'Stock market & trading education (60m)', tag: 'Interruptible', done: false },
+          { time: '11:00 AM – 12:00 PM', title: 'Stock market & trading education (60m)', tag: 'Interruptible', done: false, inRotation: true },
           { time: '12:00 – 12:30 PM', title: 'Work / buffer', tag: 'Work', done: false },
           { time: '12:30 – 1:15 PM', title: 'Lunch', tag: 'Break', done: false },
           { time: '1:15 – 1:30 PM', title: 'Remaining break', tag: 'Break', done: false },
@@ -915,8 +1050,8 @@
           { time: '4:15 – 5:00 PM', title: 'Relax and refresh', tag: 'Break', done: false },
           { time: '5:00 – 7:00 PM', title: 'ACCA tuition', tag: 'Fixed', done: false },
           { time: '7:00 – 7:30 PM', title: 'Dinner', tag: 'Routine', done: false },
-          { time: '7:30 – 9:00 PM', title: 'Exercise (90 mins)', tag: 'Fixed', done: false },
-          { time: '9:15 – 9:35 PM', title: 'Reading (20 mins)', tag: 'Fixed', done: false },
+          { time: '7:30 – 9:00 PM', title: 'Exercise (90 mins)', tag: 'Fixed', done: false, inRotation: true },
+          { time: '9:15 – 9:35 PM', title: 'Reading (20 mins)', tag: 'Fixed', done: false, inRotation: true },
         ],
         lessons: {
           excel: [
@@ -951,6 +1086,12 @@
           { title: 'Atomic Habits', author: 'James Clear', totalPages: 320, currentPage: 0 },
           { title: 'The Psychology of Money', author: 'Morgan Housel', totalPages: 256, currentPage: 0 },
           { title: 'Deep Work', author: 'Cal Newport', totalPages: 296, currentPage: 0 },
+        ],
+        rotationItems: [
+          { id: 'rot-excel', label: 'Priority 1', title: 'Excel Mastery (90 mins)', match: 'excel', color: 'emerald' },
+          { id: 'rot-trading', label: 'Priority 2', title: 'Stock Market & Trading (60 mins)', match: 'stock|trading', color: 'indigo' },
+          { id: 'rot-exercise', label: 'Daily Non-Negotiable', title: 'Exercise (90 mins)', match: 'exercise', color: 'amber' },
+          { id: 'rot-reading', label: 'Daily Non-Negotiable', title: 'Reading (20 mins)', match: 'reading', color: 'teal' },
         ],
         readingMinutesToday: 0,
         exerciseLog: {},
@@ -1011,6 +1152,7 @@
       });
       moveMobileNavPill(tab);
       moveDesktopNavPill(tab);
+      if (tab === 'learning') moveLearnSubtabPill(currentLearnTrack);
       if (tab === 'analytics') renderSpiderChart();
       if (tab === 'calendar') renderControlCalendar();
     }
@@ -1034,6 +1176,18 @@
       const activeBtn = tab
         ? nav.querySelector(`.mobile-nav-btn[data-tab="${tab}"]`)
         : nav.querySelector('.mobile-nav-btn.active');
+      if (!activeBtn) return;
+      pill.style.width = `${activeBtn.offsetWidth}px`;
+      pill.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+    }
+
+    function moveLearnSubtabPill(track) {
+      const bar = document.getElementById('learnSubtabBar');
+      const pill = document.getElementById('learnSubtabPill');
+      if (!bar || !pill) return;
+      const activeBtn = track
+        ? bar.querySelector(`.learn-subtab[data-track="${track}"]`)
+        : bar.querySelector('.learn-subtab.active');
       if (!activeBtn) return;
       pill.style.width = `${activeBtn.offsetWidth}px`;
       pill.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
@@ -1078,15 +1232,14 @@
       const sched = document.getElementById('overviewScheduleList');
       if (sched) {
         sched.innerHTML = state.timetable.slice(0, 6).map((t, i) => `
-          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white/40 dark:bg-white/5 border border-white/40 dark:border-white/10 cursor-pointer">
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl border transition-all duration-300 cursor-pointer ${t.done ? 'checklist-done' : 'bg-white/40 dark:bg-white/5 border-white/40 dark:border-white/10'}">
             <div class="flex items-center gap-2.5 min-w-0">
               <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTimetable(${i})" class="w-4 h-4 accent-[#2B123F] dark:accent-[#C8F542]" />
               <div class="min-w-0">
-                <p class="text-xs font-bold truncate ${t.done ? 'line-through opacity-50' : ''}">${t.title}</p>
+                <p class="text-xs font-bold truncate">${t.title}</p>
                 <p class="text-[10px] text-[#5A4B66] dark:text-[#B6A6C4]">${t.time}</p>
               </div>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-plum/10 dark:bg-white/10 shrink-0">${t.tag}</span>
           </label>
         `).join('');
       }
@@ -1095,24 +1248,94 @@
       setText('rotationDayPill', dayName);
       const rot = document.getElementById('rotationCardContent');
       if (rot) {
-        rot.innerHTML = `
-          <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <p class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300">Priority 1</p>
-            <p class="text-xs font-bold mt-0.5">Excel Mastery (90 mins)</p>
-          </div>
-          <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
-            <p class="text-[10px] font-bold uppercase text-indigo-700 dark:text-indigo-300">Priority 2</p>
-            <p class="text-xs font-bold mt-0.5">Stock Market & Trading (60 mins)</p>
-          </div>
-          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <p class="text-[10px] font-bold uppercase text-amber-700 dark:text-amber-300">Daily Non-Negotiable</p>
-            <p class="text-xs font-bold mt-0.5">Exercise (90m) · Reading (20m)</p>
+        const colorStyles = [
+          { cls: 'bg-emerald-500/10 border-emerald-500/20', labelCls: 'text-emerald-700 dark:text-emerald-300' },
+          { cls: 'bg-indigo-500/10 border-indigo-500/20', labelCls: 'text-indigo-700 dark:text-indigo-300' },
+          { cls: 'bg-amber-500/10 border-amber-500/20', labelCls: 'text-amber-700 dark:text-amber-300' },
+          { cls: 'bg-teal-500/10 border-teal-500/20', labelCls: 'text-teal-700 dark:text-teal-300' },
+          { cls: 'bg-rose-500/10 border-rose-500/20', labelCls: 'text-rose-700 dark:text-rose-300' },
+          { cls: 'bg-violet-500/10 border-violet-500/20', labelCls: 'text-violet-700 dark:text-violet-300' },
+        ];
+        const rotItems = state.timetable
+          .map((t, idx) => ({ t, idx }))
+          .filter(({ t }) => !!t.inRotation)
+          .map(({ t, idx }, order) => {
+            const c = colorStyles[order % colorStyles.length];
+            return {
+              id: `rot-tt-${idx}`,
+              label: t.tag || 'Daily Block',
+              title: t.title,
+              done: !!t.done,
+              cls: c.cls,
+              labelCls: c.labelCls,
+            };
+          });
+
+        const activeItems = rotItems.filter(item => !item.done);
+        const doneItems = rotItems.filter(item => item.done);
+
+        // Capture previous positions for smooth FLIP animation
+        const prevRects = new Map();
+        rot.querySelectorAll('[data-rot-id]').forEach(el => {
+          prevRects.set(el.dataset.rotId, el.getBoundingClientRect().top);
+        });
+
+        const renderTile = (item) => `
+          <div data-rot-id="${item.id}" class="p-3 rounded-xl border transition-all duration-300 ${item.done ? 'checklist-done opacity-80' : item.cls}">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[10px] font-bold uppercase ${item.done ? 'text-[#5A4B66] dark:text-limeaccent' : item.labelCls}">${item.label}</p>
+              ${item.done ? '<span class="text-[10px] font-bold text-emerald-600 dark:text-limeaccent">Done ✓</span>' : ''}
+            </div>
+            <p class="text-xs font-bold mt-0.5">${item.title}</p>
           </div>
         `;
+
+        const dividerHtml = doneItems.length > 0 ? `
+          <div data-rot-id="rot-divider" class="flex items-center gap-2.5 py-1 transition-opacity duration-300">
+            <div class="h-px flex-1 bg-plum/20 dark:bg-white/20"></div>
+            <span class="text-[10px] font-bold uppercase tracking-widest text-[#5A4B66] dark:text-[#B6A6C4]">Completed</span>
+            <div class="h-px flex-1 bg-plum/20 dark:bg-white/20"></div>
+          </div>
+        ` : '';
+
+        rot.innerHTML = rotItems.length
+          ? activeItems.map(renderTile).join('') + dividerHtml + doneItems.map(renderTile).join('')
+          : '<p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">No tasks pinned to Today\'s Rotation yet. Open Daily Planner → <strong>+</strong> to toggle them on.</p>';
+
+        // Animate tiles from their old position to their new position
+        if (prevRects.size) {
+          rot.querySelectorAll('[data-rot-id]').forEach(el => {
+            const prevTop = prevRects.get(el.dataset.rotId);
+            if (prevTop === undefined) {
+              if (el.dataset.rotId === 'rot-divider') {
+                el.style.opacity = '0';
+                el.getBoundingClientRect();
+                el.style.transition = 'opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+                el.style.opacity = '1';
+              }
+              return;
+            }
+            const deltaY = prevTop - el.getBoundingClientRect().top;
+            if (Math.abs(deltaY) < 1) return;
+            el.style.transition = 'none';
+            el.style.transform = `translateY(${deltaY}px)`;
+            el.getBoundingClientRect();
+            el.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s, border-color 0.3s, opacity 0.3s';
+            el.style.transform = '';
+          });
+        }
+        if (window.lucide) lucide.createIcons();
       }
 
       renderOverviewCalendarTasks();
       renderSpiderChart();
+    }
+
+    function togglePlannerRotation(idx) {
+      if (!state.timetable[idx]) return;
+      state.timetable[idx].inRotation = !state.timetable[idx].inRotation;
+      saveState();
+      renderAll();
     }
 
     function renderOverviewCalendarTasks() {
@@ -1143,15 +1366,15 @@
         const timePart = t.time ? ` · ${formatReminderTime(t.time)}` : '';
         const dateLabel = (isToday ? `Due: Today (${formattedDate})` : `Due: ${formattedDate}`) + timePart;
         return `
-          <div class="p-3.5 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 flex items-start justify-between gap-2.5">
+          <div class="p-3.5 rounded-xl border transition-all duration-300 flex items-start justify-between gap-2.5 ${t.done ? 'checklist-done' : 'bg-white/45 dark:bg-white/5 border-white/50 dark:border-white/10'}">
             <label class="flex items-start gap-2.5 min-w-0 flex-1 cursor-pointer">
               <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleControlReminder('${t.iso}', ${t.idx})" class="mt-0.5 w-4 h-4 accent-[#2B123F] dark:accent-[#C8F542] shrink-0" />
               <div class="min-w-0">
-                <p class="text-xs font-bold leading-snug ${t.done ? 'line-through opacity-50' : ''} break-words">${t.text}</p>
+                <p class="text-xs font-bold leading-snug break-words">${t.text}</p>
                 <span class="inline-block mt-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold ${isToday ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-plum/10 dark:bg-white/10 text-[#5A4B66] dark:text-[#B6A6C4]'}">${dateLabel}</span>
               </div>
             </label>
-            ${editMode.calendar ? `<button onclick="deleteControlReminder('${t.iso}', ${t.idx})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded shrink-0" title="Delete task">
+            ${editMode.calendar ? `<button onclick="deleteControlReminder('${t.iso}', ${t.idx})" class="edit-action-btn text-rose-500 hover:bg-rose-500/10 p-1 rounded shrink-0" title="Delete task">
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
             </button>` : ''}
           </div>`;
@@ -1203,7 +1426,6 @@
       const accent = isDark ? '#C8F542' : '#2B123F';
       const accentBg = isDark ? 'rgba(200,245,66,0.22)' : 'rgba(43,18,63,0.18)';
 
-      // 1. Spider / Radar Chart
       const spiderEl = document.getElementById('spiderChart');
       if (spiderEl) {
         if (spiderChartInstance) spiderChartInstance.destroy();
@@ -1238,7 +1460,6 @@
         });
       }
 
-      // 2. Learning Track Bar Chart
       const learnEl = document.getElementById('learningBarChart');
       if (learnEl) {
         if (learningBarChartInstance) learningBarChartInstance.destroy();
@@ -1265,7 +1486,6 @@
         });
       }
 
-      // 3. Today's Timetable Doughnut Chart
       const ttEl = document.getElementById('timetableDoughnutChart');
       if (ttEl) {
         if (timetableDoughnutInstance) timetableDoughnutInstance.destroy();
@@ -1288,7 +1508,6 @@
         });
       }
 
-      // 4. Last 7 Days Exercise Bar Chart
       const exEl = document.getElementById('exerciseBarChart');
       if (exEl) {
         const labels = [];
@@ -1344,16 +1563,30 @@
     function updateBookPage(idx, val) {
       const b = state.books[idx];
       if (!b) return;
+      const prevPage = b.currentPage || 0;
       const n = Math.max(0, Math.min(b.totalPages, parseInt(val, 10) || 0));
       b.currentPage = n;
+      if (n > prevPage) {
+        const readBlock = state.timetable.find(t => /reading/i.test(t.title));
+        if (readBlock && !readBlock.done) {
+          readBlock.done = true;
+          state.readingMinutesToday = Math.max(state.readingMinutesToday || 0, 20);
+        }
+      }
       saveState();
-      renderAll();
-    }
-
-    function stepBookPage(idx, delta) {
-      const b = state.books[idx];
-      if (!b) return;
-      updateBookPage(idx, b.currentPage + delta);
+      const pct = b.totalPages ? Math.round((b.currentPage / b.totalPages) * 100) : 0;
+      const bar = document.getElementById(`bookBar-${idx}`);
+      if (bar) bar.style.width = `${pct}%`;
+      const pctBadge = document.getElementById(`bookPctBadge-${idx}`);
+      if (pctBadge) pctBadge.textContent = `${pct}% read`;
+      const pagesText = document.getElementById(`bookPagesText-${idx}`);
+      if (pagesText) pagesText.textContent = `${b.currentPage} / ${b.totalPages} pages`;
+      const pctText = document.getElementById(`bookPctText-${idx}`);
+      if (pctText) pctText.textContent = `${pct}%`;
+      const input = document.getElementById(`bookInput-${idx}`);
+      if (input && input.value !== String(n)) input.value = n;
+      renderOverview();
+      renderPlanner();
     }
 
     function openDeleteBookModal(idx) {
@@ -1420,25 +1653,37 @@
                 <div class="min-w-0">
                   <h4 class="text-sm font-bold truncate">${b.title}</h4>
                   <p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4] truncate">${b.author}</p>
-                  <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10">${pct}% read</span>
+                  <span id="bookPctBadge-${i}" class="inline-block mt-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10">${pct}% read</span>
                 </div>
-                ${editMode.reading ? `<button onclick="openDeleteBookModal(${i})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded shrink-0" title="Remove Book">
+                ${editMode.reading ? `<button onclick="openDeleteBookModal(${i})" class="edit-action-btn text-rose-500 hover:bg-rose-500/10 p-1 rounded shrink-0" title="Remove Book">
                   <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                 </button>` : ''}
               </div>
             </div>
             <div>
               <div class="flex items-center justify-between text-[11px] font-bold mb-1">
-                <span>${b.currentPage} / ${b.totalPages} pages</span>
-                <span>${pct}%</span>
+                <span id="bookPagesText-${i}">${b.currentPage} / ${b.totalPages} pages</span>
+                <span id="bookPctText-${i}">${pct}%</span>
               </div>
               <div class="h-2 rounded-full bg-plum/10 dark:bg-white/10 overflow-hidden mb-2">
-                <div class="h-full bg-teal-500 transition-all" style="width: ${pct}%"></div>
+                <div id="bookBar-${i}" class="h-full bg-teal-500 transition-all duration-500 ease-out" style="width: ${pct}%"></div>
               </div>
               <div class="flex items-center justify-between gap-2 pt-1">
-                <button onclick="stepBookPage(${i}, -1)" class="w-9 h-8 rounded-lg text-sm font-extrabold bg-plum/10 dark:bg-white/10 hover:bg-plum/20 dark:hover:bg-white/20 transition flex items-center justify-center" title="Previous Page">−</button>
-                <span class="text-xs font-bold tabular-nums">${b.currentPage} <span class="opacity-60 font-medium">/ ${b.totalPages}</span></span>
-                <button onclick="stepBookPage(${i}, 1)" class="w-9 h-8 rounded-lg text-sm font-extrabold bg-plum text-white dark:bg-limeaccent dark:text-plum-deep hover:opacity-90 transition flex items-center justify-center" title="Next Page">+</button>
+                <label class="text-[11px] font-bold text-[#5A4B66] dark:text-[#B6A6C4]">Page</label>
+                <div class="flex items-center gap-1.5">
+                  <input
+                    id="bookInput-${i}"
+                    type="number"
+                    min="0"
+                    max="${b.totalPages}"
+                    value="${b.currentPage}"
+                    onchange="updateBookPage(${i}, this.value)"
+                    onkeydown="if(event.key==='Enter'){this.blur();}"
+                    aria-label="Current page for ${b.title}"
+                    class="no-spinner w-16 px-2.5 py-1 rounded-lg text-xs font-bold text-center tabular-nums bg-white/75 dark:bg-white/10 border border-plum/20 dark:border-white/20 outline-none focus:border-plum dark:focus:border-limeaccent transition"
+                  />
+                  <span class="text-xs font-semibold opacity-60 tabular-nums">/ ${b.totalPages}</span>
+                </div>
               </div>
             </div>
           </div>`;
@@ -1482,7 +1727,7 @@
         const done = !!state.exerciseLog[iso];
         const isToday = iso === today;
         return `
-          <button onclick="toggleExerciseDate('${iso}')" class="aspect-square rounded-xl flex items-center justify-center text-xs font-bold border transition ${
+          <button onclick="toggleExerciseDate('${iso}')" class="cal-day-tile aspect-square rounded-xl flex items-center justify-center text-xs font-bold border ${
             done
               ? 'bg-amber-500 text-white border-amber-400 shadow-sm'
               : isToday
@@ -1575,6 +1820,17 @@
       const mat = getShieldMaterial(state.control.shieldStreak, state.control.withered);
       document.getElementById('treeStageBadge').textContent = `${completedMonths > 0 ? `★ ${completedMonths} mo · ` : ''}Day ${state.control.streak} / 30 · ${mat.name}`;
 
+      // Detect rank-up or crack transition for the 0.5s shield animation
+      let animClass = '';
+      if (lastShieldAnimState) {
+        if (mat.tier === -1 && lastShieldAnimState.tier !== -1) {
+          animClass = 'shield-crack';
+        } else if (mat.tier > lastShieldAnimState.tier || completedMonths > lastShieldAnimState.completedMonths) {
+          animClass = 'shield-rank-up';
+        }
+      }
+      lastShieldAnimState = { tier: mat.tier, completedMonths };
+
       const ovCtrl = document.getElementById('overviewControlMeta');
       if (ovCtrl) ovCtrl.textContent = `${completedMonths > 0 ? `★${completedMonths} · ` : ''}Day ${state.control.streak} · ${mat.name}`;
 
@@ -1595,7 +1851,7 @@
         .replace(/<\/svg>/, '');
 
       const rackSvg = `
-        <svg viewBox="0 0 160 184" class="w-44 h-48 overflow-visible">
+        <svg viewBox="0 0 160 184" class="w-44 h-48 overflow-visible ${animClass}">
           ${starsSvg}
           <g transform="translate(0, 28)">
             ${singleShieldInner}
@@ -1707,11 +1963,11 @@
         container.innerHTML = '<p class="text-xs text-[#5A4B66] dark:text-[#B6A6C4]">No reminders set for this date.</p>';
       } else {
         container.innerHTML = list.map((r, i) => `
-          <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/60 dark:bg-white/10 border border-white/50 dark:border-white/10">
+          <div class="flex items-center justify-between gap-2 p-2 rounded-lg border transition-all duration-300 ${r.done ? 'checklist-done' : 'bg-white/60 dark:bg-white/10 border-white/50 dark:border-white/10'}">
             <label class="flex items-center gap-2 cursor-pointer min-w-0 flex-1">
               <input type="checkbox" ${r.done ? 'checked' : ''} onchange="toggleControlReminder('${selectedControlDate}', ${i})" class="w-3.5 h-3.5 accent-[#2B123F] dark:accent-[#C8F542]" />
               <div class="min-w-0">
-                <span class="block text-xs font-medium truncate ${r.done ? 'line-through opacity-50' : ''}">${r.text}</span>
+                <span class="block text-xs font-medium truncate">${r.text}</span>
                 ${r.time ? `<span class="block text-[10px] font-bold text-[#5A4B66] dark:text-[#B6A6C4]">${formatReminderTime(r.time)}</span>` : ''}
               </div>
             </label>
@@ -1719,7 +1975,7 @@
               <button onclick="downloadReminderICS('${selectedControlDate}', ${i})" class="text-amber-600 dark:text-amber-400 hover:bg-amber-500/10 p-1 rounded" title="Add to Phone Calendar Alarm (.ics)">
                 <i data-lucide="bell-plus" class="w-3.5 h-3.5"></i>
               </button>
-              ${editMode.calendar ? `<button onclick="deleteControlReminder('${selectedControlDate}', ${i})" class="text-rose-500 hover:bg-rose-500/10 p-1 rounded" title="Delete reminder">
+              ${editMode.calendar ? `<button onclick="deleteControlReminder('${selectedControlDate}', ${i})" class="edit-action-btn text-rose-500 hover:bg-rose-500/10 p-1 rounded" title="Delete reminder">
                 <i data-lucide="x" class="w-3 h-3"></i>
               </button>` : ''}
             </div>
@@ -1921,9 +2177,11 @@
       const timeEl = document.getElementById('plannerBlockTime');
       const titleEl = document.getElementById('plannerBlockTitle');
       const tagEl = document.getElementById('plannerBlockTag');
+      const rotEl = document.getElementById('plannerBlockInRotation');
       const time = timeEl ? timeEl.value.trim() : '';
       const title = titleEl ? titleEl.value.trim() : '';
       const tag = (tagEl && tagEl.value.trim()) || 'Custom';
+      const inRotation = rotEl ? !!rotEl.checked : false;
       if (!title) return;
       if (editingBlockIdx !== null && state.timetable[editingBlockIdx]) {
         state.timetable[editingBlockIdx] = {
@@ -1931,9 +2189,10 @@
           time: time || state.timetable[editingBlockIdx].time,
           title,
           tag,
+          inRotation,
         };
       } else {
-        state.timetable.push({ time: time || 'Anytime', title, tag, done: false });
+        state.timetable.push({ time: time || 'Anytime', title, tag, done: false, inRotation });
       }
       cancelEditPlannerBlock();
       saveState();
@@ -1947,9 +2206,11 @@
       const timeEl = document.getElementById('plannerBlockTime');
       const titleEl = document.getElementById('plannerBlockTitle');
       const tagEl = document.getElementById('plannerBlockTag');
+      const rotEl = document.getElementById('plannerBlockInRotation');
       if (timeEl) timeEl.value = b.time || '';
       if (titleEl) { titleEl.value = b.title || ''; titleEl.focus(); }
       if (tagEl) tagEl.value = b.tag || '';
+      if (rotEl) rotEl.checked = !!b.inRotation;
       const saveBtn = document.getElementById('plannerSaveBtn');
       const cancelBtn = document.getElementById('plannerCancelBtn');
       if (saveBtn) saveBtn.textContent = 'Update Block';
@@ -1961,9 +2222,11 @@
       const timeEl = document.getElementById('plannerBlockTime');
       const titleEl = document.getElementById('plannerBlockTitle');
       const tagEl = document.getElementById('plannerBlockTag');
+      const rotEl = document.getElementById('plannerBlockInRotation');
       if (timeEl) timeEl.value = '';
       if (titleEl) titleEl.value = '';
       if (tagEl) tagEl.value = '';
+      if (rotEl) rotEl.checked = false;
       const saveBtn = document.getElementById('plannerSaveBtn');
       const cancelBtn = document.getElementById('plannerCancelBtn');
       if (saveBtn) saveBtn.textContent = '+ Add Block';
@@ -1981,25 +2244,54 @@
     function renderPlanner() {
       const list = document.getElementById('plannerList');
       if (!list) return;
+
+      // Record previous positions for smooth FLIP reorder animation
+      const prevRects = new Map();
+      list.querySelectorAll('[data-planner-idx]').forEach(el => {
+        prevRects.set(el.dataset.plannerIdx, el.getBoundingClientRect().top);
+      });
+
       const done = state.timetable.filter(t => t.done).length;
       const pill = document.getElementById('plannerProgressPill');
       if (pill) pill.textContent = `${done} / ${state.timetable.length} done`;
-      list.innerHTML = state.timetable.map((t, i) => `
-        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/45 dark:bg-white/5 border border-white/50 dark:border-white/10 hover:bg-white/65 dark:hover:bg-white/10 transition">
+
+      // Sort incomplete tasks first, completed tasks to the bottom (preserving original order within each group)
+      const ordered = state.timetable
+        .map((t, i) => ({ t, i }))
+        .sort((a, b) => Number(a.t.done) - Number(b.t.done) || a.i - b.i);
+
+      list.innerHTML = ordered.map(({ t, i }) => `
+        <div data-planner-idx="${i}" class="flex items-center justify-between gap-3 p-3 rounded-xl border transition-all duration-300 ${t.done ? 'checklist-done' : 'bg-white/45 dark:bg-white/5 border-white/50 dark:border-white/10 hover:bg-white/65 dark:hover:bg-white/10'}">
           <label class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
             <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTimetable(${i})" class="w-4 h-4 accent-[#2B123F] dark:accent-[#C8F542] shrink-0" />
             <div class="min-w-0">
-              <p class="text-sm font-bold truncate ${t.done ? 'line-through opacity-50' : ''}">${t.title}</p>
+              <p class="text-sm font-bold truncate">${t.title}</p>
               <p class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4]">${t.time}</p>
             </div>
           </label>
           <div class="flex items-center gap-1.5 shrink-0">
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-plum/10 dark:bg-white/10">${t.tag}</span>
-            ${editMode.planner ? `<button onclick="editPlannerBlock(${i})" class="p-1.5 rounded-lg hover:bg-plum/10 dark:hover:bg-white/10" title="Edit block"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-            <button onclick="deletePlannerBlock(${i})" class="text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg" title="Delete block"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+            ${editMode.planner ? `<button onclick="togglePlannerRotation(${i})" class="edit-action-btn p-1.5 rounded-lg transition ${t.inRotation ? 'bg-plum text-white dark:bg-limeaccent dark:text-plum-deep' : 'hover:bg-plum/10 dark:hover:bg-white/10 opacity-60'}" title="${t.inRotation ? 'Remove from Today\'s Rotation' : 'Add to Today\'s Rotation'}"><i data-lucide="pin" class="w-3.5 h-3.5"></i></button>
+            <button onclick="editPlannerBlock(${i})" class="edit-action-btn p-1.5 rounded-lg hover:bg-plum/10 dark:hover:bg-white/10" title="Edit block"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button onclick="deletePlannerBlock(${i})" class="edit-action-btn text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg" title="Delete block"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
           </div>
         </div>
       `).join('');
+
+      // Animate items from their old position to their new position
+      if (prevRects.size) {
+        list.querySelectorAll('[data-planner-idx]').forEach(el => {
+          const prevTop = prevRects.get(el.dataset.plannerIdx);
+          if (prevTop === undefined) return;
+          const deltaY = prevTop - el.getBoundingClientRect().top;
+          if (Math.abs(deltaY) < 1) return;
+          el.style.transition = 'none';
+          el.style.transform = `translateY(${deltaY}px)`;
+          el.getBoundingClientRect();
+          el.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s, border-color 0.3s, box-shadow 0.3s';
+          el.style.transform = '';
+        });
+      }
+
       if (window.lucide) lucide.createIcons();
     }
 
@@ -2008,6 +2300,13 @@
       document.querySelectorAll('.learn-subtab').forEach(b => {
         b.classList.toggle('active', b.dataset.track === track);
       });
+      moveLearnSubtabPill(track);
+      const container = document.getElementById('learningLessonsContainer');
+      if (container) {
+        container.classList.remove('lesson-list-enter');
+        void container.offsetWidth;
+        container.classList.add('lesson-list-enter');
+      }
       renderLearning();
     }
 
@@ -2048,15 +2347,15 @@
         return;
       }
       container.innerHTML = list.map((l, i) => `
-        <div class="card p-4 flex items-center justify-between gap-3">
+        <div class="card p-4 flex items-center justify-between gap-3 transition-all duration-300 ${l.done ? 'checklist-done' : ''}">
           <label class="flex items-start gap-3 min-w-0 flex-1 cursor-pointer">
             <input type="checkbox" ${l.done ? 'checked' : ''} onchange="toggleLesson('${currentLearnTrack}', ${i})" class="mt-0.5 w-4 h-4 accent-[#2B123F] dark:accent-[#C8F542] shrink-0" />
             <div class="min-w-0">
-              <p class="text-sm font-bold ${l.done ? 'line-through opacity-50' : ''}">${l.name}</p>
+              <p class="text-sm font-bold">${l.name}</p>
               <p class="text-[11px] text-[#5A4B66] dark:text-[#B6A6C4] mt-0.5">${l.instructor || ''}</p>
             </div>
           </label>
-          ${editMode.learning ? `<button onclick="deleteLesson('${currentLearnTrack}', ${i})" class="text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg shrink-0" title="Delete lesson">
+          ${editMode.learning ? `<button onclick="deleteLesson('${currentLearnTrack}', ${i})" class="edit-action-btn text-rose-500 hover:bg-rose-500/10 p-1.5 rounded-lg shrink-0" title="Delete lesson">
             <i data-lucide="trash-2" class="w-4 h-4"></i>
           </button>` : ''}
         </div>
@@ -2073,7 +2372,6 @@
       renderAll();
     }
 
-    // Auto-sync with Laptop/Phone Clock & Detect Day Rollover
     function syncWithSystemClock() {
       const today = todayISO();
       if (!state.lastActiveDate) {
@@ -2100,13 +2398,18 @@
       renderAll();
       moveMobileNavPill();
       moveDesktopNavPill();
+      moveLearnSubtabPill();
       checkTodayRemindersNotification(false);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
       setInterval(syncWithSystemClock, 30000);
     });
 
     window.addEventListener('resize', () => {
       moveMobileNavPill();
       moveDesktopNavPill();
+      moveLearnSubtabPill();
     });
   </script>
 </body>
