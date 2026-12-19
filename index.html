@@ -265,6 +265,8 @@
       z-index: 1;
       background-color: transparent;
       border: 1px solid transparent;
+      white-space: nowrap;
+      flex-shrink: 0;
       transition: color 0.28s var(--ease-apple), opacity 0.28s var(--ease-apple);
     }
 
@@ -288,6 +290,11 @@
       box-shadow: 0 2px 10px rgba(29, 11, 43, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.7);
       border-radius: 1rem;
       padding: 0.25rem;
+      scrollbar-width: none;
+    }
+
+    #learnSubtabBar::-webkit-scrollbar {
+      display: none;
     }
 
     html.dark #learnSubtabBar {
@@ -297,18 +304,18 @@
 
     #learnSubtabPill {
       position: absolute;
-      top: 0.25rem;
-      bottom: 0.25rem;
+      top: 0;
       left: 0;
+      height: 0;
       width: 0;
       border-radius: 0.75rem;
       background-color: rgba(43, 18, 63, 0.88);
       border: 1px solid rgba(255, 255, 255, 0.24);
       box-shadow: 0 6px 16px rgba(43, 18, 63, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);
-      transition: transform 0.36s var(--ease-apple), width 0.36s var(--ease-apple);
+      transition: transform 0.36s var(--ease-apple), width 0.36s var(--ease-apple), height 0.36s var(--ease-apple);
       pointer-events: none;
       z-index: 0;
-      will-change: transform, width;
+      will-change: transform, width, height;
     }
 
     html.dark #learnSubtabPill {
@@ -726,12 +733,12 @@
 
         <!-- TAB: LEARNING CENTRE -->
         <section id="tab-learning" class="tab-pane hidden space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2.5">
-            <div id="learnSubtabBar" class="relative flex flex-wrap items-center gap-1">
+          <div class="flex items-center justify-between gap-2.5">
+            <div id="learnSubtabBar" class="relative flex flex-nowrap items-center gap-1 overflow-x-auto max-w-full">
               <div id="learnSubtabPill" aria-hidden="true"></div>
-              <button onclick="switchLearnTrack('excel')" data-track="excel" class="learn-subtab active px-4 py-2 rounded-xl text-xs font-bold">Excel (Leila Gharani)</button>
-              <button onclick="switchLearnTrack('trading')" data-track="trading" class="learn-subtab px-4 py-2 rounded-xl text-xs font-bold">Stock Market & Trading</button>
-              <button onclick="switchLearnTrack('ai')" data-track="ai" class="learn-subtab px-4 py-2 rounded-xl text-xs font-bold">AI Tools & Coding</button>
+              <button onclick="switchLearnTrack('excel')" data-track="excel" class="learn-subtab active px-3.5 py-2 rounded-xl text-xs font-bold">Excel (Leila Gharani)</button>
+              <button onclick="switchLearnTrack('trading')" data-track="trading" class="learn-subtab px-3.5 py-2 rounded-xl text-xs font-bold">Stock Market & Trading</button>
+              <button onclick="switchLearnTrack('ai')" data-track="ai" class="learn-subtab px-3.5 py-2 rounded-xl text-xs font-bold">AI Tools & Coding</button>
             </div>
             <button id="toggleEditLearningBtn" onclick="toggleSectionEdit('learning')" class="w-8 h-8 rounded-full flex items-center justify-center bg-plum text-white dark:bg-limeaccent dark:text-plum-deep shadow-sm hover:scale-105 transition shrink-0" title="Open edit mode">
               <i data-lucide="plus" class="w-4 h-4"></i>
@@ -1190,7 +1197,8 @@
         : bar.querySelector('.learn-subtab.active');
       if (!activeBtn) return;
       pill.style.width = `${activeBtn.offsetWidth}px`;
-      pill.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+      pill.style.height = `${activeBtn.offsetHeight}px`;
+      pill.style.transform = `translate(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px)`;
     }
 
     function renderOverview() {
